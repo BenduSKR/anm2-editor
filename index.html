@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>TBOI Repentance .ANM2 Mobile Editor</title>
+  <style>
+    /* =====================================================================
+       RESET & BASE (100% OFFLINE - SIN DEPENDENCIAS EXTERNAS)
+       ===================================================================== */
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%;
+      background-color: #0f1117; color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overflow: hidden; touch-action: manipulation;
+      line-height: 1.5;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { background: transparent; border: 0; cursor: pointer; padding: 0; }
+    input[type="checkbox"] { cursor: pointer; }
+    .pixelated {
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #161922; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    canvas { display: block; touch-action: none; }
+    input[type="range"] { accent-color: #6366f1; }
+    .checker-bg {
+      background-color: #1a1d27;
+      background-image:
+        linear-gradient(45deg, #222633 25%, transparent 25%),
+        linear-gradient(-45deg, #222633 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #222633 75%),
+        linear-gradient(-45deg, transparent 75%, #222633 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+    .drag-handle { touch-action: none; cursor: ns-resize; }
+
+    /* =====================================================================
+       TAILWIND-EQUIVALENT UTILITY CLASSES (INLINE & OFFLINE)
+       ===================================================================== */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-wrap { flex-wrap: wrap; }
+    .grid { display: grid; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .items-center { align-items: center; }
+    .items-end { align-items: flex-end; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
+    .shrink-0 { flex-shrink: 0; }
+    .min-w-0 { min-width: 0; }
+    .min-w-full { min-width: 100%; }
+    .min-h-0 { min-height: 0; }
+    .min-h-\[140px\] { min-height: 140px; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .top-0 { top: 0; }
+    .top-1\.5 { top: 0.375rem; }
+    .top-2 { top: 0.5rem; }
+    .bottom-0 { bottom: 0; }
+    .bottom-1\.5 { bottom: 0.375rem; }
+    .bottom-2 { bottom: 0.5rem; }
+    .bottom-4 { bottom: 1rem; }
+    .left-2 { left: 0.5rem; }
+    .left-1\/2 { left: 50%; }
+    .right-2 { right: 0.5rem; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
+    .z-10 { z-index: 10; }
+    .z-20 { z-index: 20; }
+    .z-30 { z-index: 30; }
+    .z-50 { z-index: 50; }
+    .z-\[100\] { z-index: 100; }
+
+    .w-full { width: 100%; }
+    .w-screen { width: 100vw; }
+    .w-0\.5 { width: 0.125rem; }
+    .w-2 { width: 0.5rem; }
+    .w-3 { width: 0.75rem; }
+    .w-3\.5 { width: 0.875rem; }
+    .w-4 { width: 1rem; }
+    .w-5 { width: 1.25rem; }
+    .w-7 { width: 1.75rem; }
+    .w-8 { width: 2rem; }
+    .w-9 { width: 2.25rem; }
+    .w-10 { width: 2.5rem; }
+    .w-12 { width: 3rem; }
+    .w-14 { width: 3.5rem; }
+    .w-16 { width: 4rem; }
+    .w-40 { width: 10rem; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-3xl { max-width: 48rem; }
+    .max-w-4xl { max-width: 56rem; }
+    .max-w-\[140px\] { max-width: 140px; }
+
+    .h-full { height: 100%; }
+    .h-screen { height: 100vh; height: 100dvh; }
+    .h-\[82vh\] { height: 82vh; }
+    .h-\[92vh\] { height: 92vh; }
+    .h-1 { height: 0.25rem; }
+    .h-2 { height: 0.5rem; }
+    .h-3 { height: 0.75rem; }
+    .h-3\.5 { height: 0.875rem; }
+    .h-4 { height: 1rem; }
+    .h-5 { height: 1.25rem; }
+    .h-6 { height: 1.5rem; }
+    .h-7 { height: 1.75rem; }
+    .h-8 { height: 2rem; }
+    .h-10 { height: 2.5rem; }
+    .h-11 { height: 2.75rem; }
+
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+
+    .p-1 { padding: 0.25rem; }
+    .p-1\.5 { padding: 0.375rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pl-0\.5 { padding-left: 0.125rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .ml-1 { margin-left: 0.25rem; }
+    .ml-auto { margin-left: auto; }
+    .-ml-\[5px\] { margin-left: -5px; }
+
+    .overflow-hidden { overflow: hidden; }
+    .overflow-auto { overflow: auto; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-x-hidden { overflow-x: hidden; }
+    .overflow-y-auto { overflow-y: auto; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .pointer-events-none { pointer-events: none; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cursor-pointer { cursor: pointer; }
+    .resize-none { resize: none; }
+
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .text-\[9px\] { font-size: 9px; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .leading-none { line-height: 1; }
+    .leading-tight { line-height: 1.25; }
+    .leading-relaxed { line-height: 1.625; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .line-through { text-decoration: line-through; }
+
+    /* Colors */
+    .bg-transparent { background-color: transparent; }
+    .bg-surface-900 { background-color: #0f1117; }
+    .bg-surface-900\/60 { background-color: rgba(15, 17, 23, 0.6); }
+    .bg-surface-900\/80 { background-color: rgba(15, 17, 23, 0.8); }
+    .bg-surface-900\/85 { background-color: rgba(15, 17, 23, 0.85); }
+    .bg-surface-900\/90 { background-color: rgba(15, 17, 23, 0.9); }
+    .bg-surface-900\/95 { background-color: rgba(15, 17, 23, 0.95); }
+    .bg-surface-800 { background-color: #161922; }
+    .bg-surface-800\/95 { background-color: rgba(22, 25, 34, 0.95); }
+    .bg-surface-700 { background-color: #1e222e; }
+    .bg-surface-700\/70 { background-color: rgba(30, 34, 46, 0.7); }
+    .bg-surface-600 { background-color: #2a3040; }
+    .bg-black\/70 { background-color: rgba(0, 0, 0, 0.7); }
+    .bg-black\/75 { background-color: rgba(0, 0, 0, 0.75); }
+    .bg-black\/80 { background-color: rgba(0, 0, 0, 0.8); }
+    .bg-slate-500 { background-color: #64748b; }
+    .bg-slate-600 { background-color: #475569; }
+    .bg-slate-900\/95 { background-color: rgba(15, 23, 42, 0.95); }
+    .bg-indigo-600 { background-color: #4f46e5; }
+    .bg-indigo-600\/25 { background-color: rgba(79, 70, 229, 0.25); }
+    .bg-indigo-600\/95 { background-color: rgba(79, 70, 229, 0.95); }
+    .bg-indigo-500\/15 { background-color: rgba(99, 102, 241, 0.15); }
+    .bg-indigo-950\/20 { background-color: rgba(30, 27, 75, 0.2); }
+    .bg-emerald-400 { background-color: #34d399; }
+    .bg-emerald-600 { background-color: #059669; }
+    .bg-emerald-600\/20 { background-color: rgba(5, 150, 105, 0.2); }
+    .bg-amber-400 { background-color: #fbbf24; }
+    .bg-amber-500\/20 { background-color: rgba(245, 158, 11, 0.2); }
+    .bg-amber-600 { background-color: #d97706; }
+    .bg-sky-500\/15 { background-color: rgba(14, 165, 233, 0.15); }
+    .bg-sky-600 { background-color: #0284c7; }
+    .bg-rose-500 { background-color: #f43f5e; }
+    .bg-rose-600 { background-color: #e11d48; }
+    .bg-rose-600\/20 { background-color: rgba(225, 29, 72, 0.2); }
+
+    .text-white { color: #ffffff; }
+    .text-slate-100 { color: #f1f5f9; }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-indigo-200 { color: #c7d2fe; }
+    .text-indigo-300 { color: #a5b4fc; }
+    .text-indigo-400 { color: #818cf8; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-emerald-400 { color: #34d399; }
+    .text-amber-300 { color: #fcd34d; }
+    .text-amber-400 { color: #fbbf24; }
+    .text-amber-400\/90 { color: rgba(251, 191, 36, 0.9); }
+    .text-sky-400 { color: #38bdf8; }
+    .text-rose-300 { color: #fda4af; }
+    .text-rose-400 { color: #fb7185; }
+
+    /* Borders & Radius */
+    .border { border-width: 1px; border-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-l { border-left-width: 1px; border-left-style: solid; }
+    .border-l-2 { border-left-width: 2px; border-left-style: solid; }
+    .border-r { border-right-width: 1px; border-right-style: solid; }
+    .border-slate-500 { border-color: #64748b; }
+    .border-slate-500\/70 { border-color: rgba(100, 116, 139, 0.7); }
+    .border-slate-600 { border-color: #475569; }
+    .border-slate-600\/50 { border-color: rgba(71, 85, 105, 0.5); }
+    .border-slate-600\/60 { border-color: rgba(71, 85, 105, 0.6); }
+    .border-slate-600\/70 { border-color: rgba(71, 85, 105, 0.7); }
+    .border-slate-600\/80 { border-color: rgba(71, 85, 105, 0.8); }
+    .border-slate-700 { border-color: #334155; }
+    .border-slate-700\/60 { border-color: rgba(51, 65, 85, 0.6); }
+    .border-slate-700\/70 { border-color: rgba(51, 65, 85, 0.7); }
+    .border-slate-700\/80 { border-color: rgba(51, 65, 85, 0.8); }
+    .border-slate-800 { border-color: #1e293b; }
+    .border-indigo-400 { border-color: #818cf8; }
+    .border-indigo-400\/50 { border-color: rgba(129, 140, 248, 0.5); }
+    .border-indigo-500\/30 { border-color: rgba(99, 102, 241, 0.3); }
+    .border-indigo-500\/50 { border-color: rgba(99, 102, 241, 0.5); }
+    .border-indigo-500\/60 { border-color: rgba(99, 102, 241, 0.6); }
+    .border-amber-300 { border-color: #fcd34d; }
+    .border-amber-500\/40 { border-color: rgba(245, 158, 11, 0.4); }
+    .border-amber-500\/60 { border-color: rgba(245, 158, 11, 0.6); }
+    .border-emerald-500\/30 { border-color: rgba(16, 185, 129, 0.3); }
+    .border-emerald-500\/40 { border-color: rgba(16, 185, 129, 0.4); }
+    .border-rose-500\/30 { border-color: rgba(244, 63, 94, 0.3); }
+    .border-rose-500\/40 { border-color: rgba(244, 63, 94, 0.4); }
+    .border-rose-500\/50 { border-color: rgba(244, 63, 94, 0.5); }
+    .divide-y > * + * { border-top-width: 1px; border-top-style: solid; }
+    .divide-slate-700\/60 > * + * { border-top-color: rgba(51, 65, 85, 0.6); }
+    .divide-slate-800 > * + * { border-top-color: #1e293b; }
+
+    .rounded { border-radius: 0.25rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .rounded-b-sm { border-bottom-left-radius: 0.125rem; border-bottom-right-radius: 0.125rem; }
+
+    .shadow { box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.3); }
+    .shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.35), 0 2px 4px -2px rgba(0, 0, 0, 0.3); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.3); }
+    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.45), 0 8px 10px -6px rgba(0, 0, 0, 0.3); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6); }
+    .backdrop-blur { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .backdrop-blur-sm { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+
+    .opacity-0 { opacity: 0; }
+    .opacity-40 { opacity: 0.4; }
+    .transition { transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .transition-opacity { transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .duration-200 { transition-duration: 200ms; }
+    .focus\:outline-none:focus { outline: none; }
+    .focus\:border-indigo-500:focus { border-color: #6366f1; }
+
+    /* Interactive States */
+    .hover\:bg-surface-600:hover { background-color: #2a3040; }
+    .hover\:bg-surface-700:hover { background-color: #1e222e; }
+    .hover\:bg-surface-700\/50:hover { background-color: rgba(30, 34, 46, 0.5); }
+    .hover\:bg-indigo-500:hover { background-color: #6366f1; }
+    .hover\:bg-indigo-600\/35:hover { background-color: rgba(79, 70, 229, 0.35); }
+    .hover\:bg-emerald-500:hover { background-color: #10b981; }
+    .hover\:bg-emerald-600\/30:hover { background-color: rgba(5, 150, 105, 0.3); }
+    .hover\:bg-amber-500:hover { background-color: #f59e0b; }
+    .hover\:bg-sky-500\/25:hover { background-color: rgba(14, 165, 233, 0.25); }
+    .hover\:bg-rose-500:hover { background-color: #f43f5e; }
+    .hover\:bg-rose-600\/30:hover { background-color: rgba(225, 29, 72, 0.3); }
+    .hover\:bg-rose-600\/35:hover { background-color: rgba(225, 29, 72, 0.35); }
+    .active\:scale-95:active { transform: scale(0.95); }
+    .disabled\:opacity-30:disabled { opacity: 0.3; }
+    .disabled\:opacity-35:disabled { opacity: 0.35; }
+    .disabled\:pointer-events-none:disabled { pointer-events: none; }
+
+    .accent-indigo-500 { accent-color: #6366f1; }
+
+    /* Responsive Breakpoints */
+    .sm\:inline { display: none; }
+    .sm\:block { display: none; }
+    @media (min-width: 640px) {
+      .sm\:inline { display: inline; }
+      .sm\:block { display: block; }
+      .sm\:w-48 { width: 12rem; }
+      .sm\:p-4 { padding: 1rem; }
+      .sm\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .lg\:flex-row { flex-direction: row; }
+      .lg\:w-72 { width: 18rem; }
+      .lg\:hidden { display: none !important; }
+      .lg\:border-b-0 { border-bottom-width: 0; }
+      .lg\:border-r { border-right-width: 1px; border-right-style: solid; }
+    }
+    @media (min-width: 1280px) {
+      .xl\:w-80 { width: 20rem; }
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden select-none">
+
+  <!-- TOP HEADER BAR -->
+  <header class="flex items-center justify-between px-3 py-2 bg-surface-800 border-b border-slate-700/70 shrink-0 gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0 shadow-md">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+        </svg>
+      </div>
+      <div class="truncate">
+        <h1 class="text-sm font-bold leading-tight text-slate-100 truncate">ANM2 Studio</h1>
+        <p class="text-[10px] text-slate-400 leading-none truncate" id="projectFileName">nuevo.anm2</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <!-- Undo / Redo -->
+      <button id="btnUndo" disabled class="w-8 h-8 rounded-lg bg-surface-700 hover:bg-surface-600 active:scale-95 disabled:opacity-35 disabled:pointer-events-none text-slate-200 border border-slate-600/60 flex items-center justify-center transition" data-i18n-title="tipUndo" title="Deshacer (Ctrl+Z)">
+        <span class="text-sm leading-none">↶</span>
+      </button>
+      <button id="btnRedo" disabled class="w-8 h-8 rounded-lg bg-surface-700 hover:bg-surface-600 active:scale-95 disabled:opacity-35 disabled:pointer-events-none text-slate-200 border border-slate-600/60 flex items-center justify-center transition" data-i18n-title="tipRedo" title="Rehacer (Ctrl+Y)">
+        <span class="text-sm leading-none">↷</span>
+      </button>
+
+      <!-- Clear All / Reset -->
+      <button id="btnClearAll" class="w-8 h-8 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 active:scale-95 text-rose-300 border border-rose-500/40 flex items-center justify-center transition" data-i18n-title="tipClearAll" title="Eliminar todo">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </button>
+
+      <!-- Language Toggle ES / EN -->
+      <button id="btnLangToggle" class="px-2.5 py-1.5 rounded-lg bg-surface-900 hover:bg-surface-700 active:scale-95 text-[11px] font-bold text-indigo-300 border border-indigo-500/50 transition" title="Cambiar idioma / Switch language">
+        ES
+      </button>
+
+      <button id="btnImportMenu" class="px-2.5 py-1.5 rounded-lg bg-surface-700 hover:bg-surface-600 active:scale-95 text-xs font-medium text-slate-200 border border-slate-600/60 flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        <span class="hidden sm:inline" data-i18n="btnImport">Importar</span>
+      </button>
+      <button id="btnViewXml" class="px-2.5 py-1.5 rounded-lg bg-surface-700 hover:bg-surface-600 active:scale-95 text-xs font-medium text-slate-200 border border-slate-600/60 flex items-center gap-1 transition" title="XML">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+        <span class="hidden sm:inline">XML</span>
+      </button>
+      <button id="btnExportAnm2" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-xs font-semibold text-white flex items-center gap-1.5 shadow-md transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        <span data-i18n="btnExport">Exportar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hidden file inputs -->
+  <input type="file" id="inputAnm2File" accept=".anm2,.xml,text/xml,application/xml" class="hidden" />
+  <input type="file" id="inputSheetFile" accept="image/png,image/jpeg,image/webp,image/*" class="hidden" />
+
+  <!-- ANIMATION SELECTOR BAR -->
+  <div class="flex items-center justify-between px-3 py-1.5 bg-surface-900 border-b border-slate-800 shrink-0 gap-2 overflow-x-auto">
+    <div class="flex items-center gap-1.5 shrink-0">
+      <span class="text-[11px] font-medium text-slate-400" data-i18n="lblAnimation">Animación:</span>
+      <select id="animSelect" class="bg-surface-700 text-slate-100 text-xs font-medium rounded-lg px-2 py-1 border border-slate-600/70 focus:outline-none focus:border-indigo-500"></select>
+      <button id="btnNewAnim" class="p-1.5 rounded-lg bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30 border border-emerald-500/30" data-i18n-title="tipNewAnim">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+      </button>
+      <button id="btnRenameAnim" class="p-1.5 rounded-lg bg-surface-700 text-slate-300 hover:bg-surface-600 border border-slate-600/50" data-i18n-title="tipRenameAnim">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+      </button>
+      <button id="btnDupAnim" class="p-1.5 rounded-lg bg-surface-700 text-slate-300 hover:bg-surface-600 border border-slate-600/50" data-i18n-title="tipDupAnim">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+      </button>
+      <button id="btnDelAnim" class="p-1.5 rounded-lg bg-rose-600/20 text-rose-400 hover:bg-rose-600/30 border border-rose-500/30" data-i18n-title="tipDelAnim">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-3 shrink-0 text-xs">
+      <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer">
+        <input type="checkbox" id="chkLoop" class="w-4 h-4 rounded accent-indigo-500" />
+        <span data-i18n="lblLoop">Loop</span>
+      </label>
+      <button id="btnSetDefaultAnim" class="px-2 py-1 rounded-md text-[11px] font-medium bg-surface-700 text-slate-300 border border-slate-600/60 hover:bg-surface-600 transition">
+        <span data-i18n="lblDefault">Default</span>: <span id="defaultAnimBadge" class="text-indigo-400 font-semibold">Idle</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE (Preview + Collapsible/Resizable Inspector) -->
+  <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+
+    <!-- PREVIEW CANVAS AREA -->
+    <section class="relative flex-1 min-h-[140px] checker-bg flex flex-col overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-700/70">
+      <!-- Floating Top-Left Toolbar on Canvas -->
+      <div class="absolute top-2 left-2 z-10 flex flex-wrap items-center gap-1.5">
+        <button id="btnToggleGrid" class="px-2.5 py-1.5 rounded-lg bg-surface-900/85 backdrop-blur text-[11px] font-medium border border-indigo-500/60 text-indigo-300 shadow flex items-center gap-1">
+          <span>#</span> <span data-i18n="btnGrid">Grid</span>
+        </button>
+        <button id="btnTogglePivot" class="px-2.5 py-1.5 rounded-lg bg-surface-900/85 backdrop-blur text-[11px] font-medium border border-amber-500/60 text-amber-300 shadow flex items-center gap-1">
+          <span>+</span> <span data-i18n="btnPivot">Pivote</span>
+        </button>
+        <div class="flex items-center rounded-lg bg-surface-900/85 backdrop-blur border border-slate-600/70 overflow-hidden text-[11px]">
+          <button id="btnDragModePos" class="px-2.5 py-1.5 bg-indigo-600 text-white font-medium" data-i18n="modePos">Pos</button>
+          <button id="btnDragModePivot" class="px-2.5 py-1.5 text-slate-300 hover:bg-surface-700 font-medium" data-i18n="modePiv">Piv</button>
+          <button id="btnDragModePan" class="px-2.5 py-1.5 text-slate-300 hover:bg-surface-700 font-medium" data-i18n="modePan">Pan</button>
+        </div>
+      </div>
+
+      <!-- Floating Top-Right Zoom Controls -->
+      <div class="absolute top-2 right-2 z-10 flex items-center gap-1 bg-surface-900/85 backdrop-blur rounded-lg border border-slate-600/70 p-1">
+        <button id="btnCanvasZoomOut" class="w-7 h-7 rounded bg-surface-700 hover:bg-surface-600 text-slate-200 font-bold text-sm">−</button>
+        <span id="canvasZoomLabel" class="text-[11px] font-mono w-10 text-center text-slate-200">300%</span>
+        <button id="btnCanvasZoomIn" class="w-7 h-7 rounded bg-surface-700 hover:bg-surface-600 text-slate-200 font-bold text-sm">+</button>
+        <button id="btnCanvasResetView" class="px-1.5 h-7 rounded bg-surface-700 hover:bg-surface-600 text-slate-300 text-[10px]" data-i18n="btnCenter">Centrar</button>
+      </div>
+
+      <!-- Canvas Container -->
+      <div id="previewContainer" class="flex-1 w-full h-full relative overflow-hidden">
+        <canvas id="previewCanvas" class="w-full h-full"></canvas>
+      </div>
+
+      <!-- Empty Hint Overlay when no spritesheet is loaded -->
+      <div id="emptyCanvasHint" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div class="px-4 py-2.5 rounded-xl bg-surface-900/85 border border-slate-700/80 text-center backdrop-blur shadow-lg">
+          <p class="text-xs font-medium text-slate-300" data-i18n="emptyHintTitle">Lienzo vacío</p>
+          <p class="text-[10px] text-slate-400 mt-0.5" data-i18n="emptyHintSub">Importa un Spritesheet (PNG) o un archivo .anm2 para comenzar</p>
+        </div>
+      </div>
+
+      <!-- Floating Bottom Status Badge -->
+      <div class="absolute bottom-2 left-2 z-10 px-2 py-1 rounded-md bg-surface-900/80 backdrop-blur border border-slate-700/70 text-[10px] font-mono text-slate-300 pointer-events-none">
+        F: <span id="statusFrame">0</span>/<span id="statusTotalFrames">1</span> | <span data-i18n="lblLayerShort">Capa</span>: <span id="statusLayer" class="text-indigo-300">—</span>
+      </div>
+
+      <!-- Floating Pill to Restore Hidden Timeline -->
+      <button id="btnShowTimelinePill" class="hidden absolute bottom-2 right-2 z-20 px-3 py-1.5 rounded-full bg-indigo-600/95 hover:bg-indigo-500 active:scale-95 text-white text-xs font-semibold shadow-lg border border-indigo-400/50 flex items-center gap-1.5 transition">
+        <span data-i18n="btnShowTimeline">▲ Línea de tiempo</span>
+      </button>
+    </section>
+
+    <!-- RIGHT / COLLAPSIBLE & RESIZABLE INSPECTOR PANEL -->
+    <aside id="inspectorPanel" class="w-full lg:w-72 xl:w-80 bg-surface-800 shrink-0 flex flex-col border-b lg:border-b-0 border-slate-700/70 overflow-hidden" style="height: 220px;">
+      <!-- Mobile Resize Handle for Inspector -->
+      <div id="inspectorResizeHandle" class="drag-handle lg:hidden h-3 bg-surface-900/90 border-b border-slate-700/60 flex items-center justify-center shrink-0">
+        <div class="w-10 h-1 rounded-full bg-slate-600"></div>
+      </div>
+
+      <div class="flex items-center justify-between px-3 py-1.5 bg-surface-900/60 border-b border-slate-700/60 shrink-0">
+        <span class="text-xs font-semibold text-slate-200" data-i18n="inspectorTitle">Opciones del Fotograma</span>
+        <button id="btnToggleInspector" class="lg:hidden text-[11px] text-indigo-400 font-semibold px-2.5 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-500/30">
+          Ocultar ▼
+        </button>
+      </div>
+
+      <div id="inspectorBody" class="flex-1 overflow-y-auto p-3 space-y-3 text-xs">
+        <div id="noKeyframeState" class="hidden text-center py-4 space-y-2">
+          <p class="text-slate-400" data-i18n="noKfSelected">No hay keyframe seleccionado.</p>
+          <button id="btnAddKfFromInspector" class="px-3 py-2 rounded-lg bg-indigo-600 text-white font-semibold text-xs" data-i18n="btnCreateKfHere">+ Crear Keyframe aquí</button>
+        </div>
+
+        <div id="keyframeFields" class="space-y-3">
+          <!-- Spritesheet Crop Action -->
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface-700/70 border border-slate-600/50">
+            <div class="min-w-0">
+              <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide" data-i18n="lblCropSection">Recorte de Spritesheet</div>
+              <div id="inspCropLabel" class="font-mono text-[11px] text-slate-200 truncate">X:0 Y:0 W:0 H:0</div>
+            </div>
+            <button id="btnOpenCropModal" class="px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 active:scale-95 text-white text-[11px] font-semibold shrink-0 shadow" data-i18n="btnPickSprite">
+              Elegir Sprite
+            </button>
+          </div>
+
+          <!-- Timing & Flags -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-300 font-medium mb-1" data-i18n="lblDelay">Duración (frames)</label>
+              <input type="number" id="inpDelay" min="1" max="999" class="w-full bg-surface-900 border border-slate-600 rounded-lg px-2.5 py-2 font-mono text-slate-100" />
+            </div>
+            <div class="flex flex-col justify-end gap-2 pb-1">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="inpInterpolated" class="w-4 h-4 rounded accent-indigo-500" />
+                <span class="text-[11px] text-slate-200 font-medium" data-i18n="lblInterpolated">Interpolado</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="inpKfVisible" class="w-4 h-4 rounded accent-indigo-500" />
+                <span class="text-[11px] text-slate-200 font-medium" data-i18n="lblVisible">Visible</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Position -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1" data-i18n="lblPosX">Posición X</label>
+              <input type="number" id="inpPosX" step="1" class="w-full bg-surface-900 border border-slate-600 rounded-lg px-2.5 py-2 font-mono text-slate-100" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1" data-i18n="lblPosY">Posición Y</label>
+              <input type="number" id="inpPosY" step="1" class="w-full bg-surface-900 border border-slate-600 rounded-lg px-2.5 py-2 font-mono text-slate-100" />
+            </div>
+          </div>
+
+          <!-- Pivot -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-amber-400/90 font-medium mb-1" data-i18n="lblPivX">Pivote X</label>
+              <input type="number" id="inpPivX" step="1" class="w-full bg-surface-900 border border-amber-500/40 rounded-lg px-2.5 py-2 font-mono text-slate-100" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-amber-400/90 font-medium mb-1" data-i18n="lblPivY">Pivote Y</label>
+              <input type="number" id="inpPivY" step="1" class="w-full bg-surface-900 border border-amber-500/40 rounded-lg px-2.5 py-2 font-mono text-slate-100" />
+            </div>
+          </div>
+
+          <!-- Scale -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1" data-i18n="lblScaleX">Escala X (%)</label>
+              <input type="number" id="inpScaleX" step="5" class="w-full bg-surface-900 border border-slate-600 rounded-lg px-2.5 py-2 font-mono text-slate-100" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1" data-i18n="lblScaleY">Escala Y (%)</label>
+              <input type="number" id="inpScaleY" step="5" class="w-full bg-surface-900 border border-slate-600 rounded-lg px-2.5 py-2 font-mono text-slate-100" />
+            </div>
+          </div>
+
+          <!-- Rotation & Alpha -->
+          <div>
+            <div class="flex justify-between text-[11px] text-slate-300 mb-1">
+              <span data-i18n="lblRotation">Rotación (°)</span>
+              <span id="lblRotation" class="font-mono text-slate-200">0°</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="range" id="rngRotation" min="-180" max="180" step="1" class="flex-1" />
+              <input type="number" id="inpRotation" step="1" class="w-16 bg-surface-900 border border-slate-600 rounded-lg px-1.5 py-1.5 font-mono text-slate-100 text-center" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] text-slate-300 mb-1">
+              <span data-i18n="lblOpacity">Opacidad (Alpha)</span>
+              <span id="lblAlpha" class="font-mono text-slate-200">255</span>
+            </div>
+            <input type="range" id="rngAlpha" min="0" max="255" step="1" class="w-full" />
+          </div>
+
+          <!-- Keyframe Quick Actions -->
+          <div class="flex items-center gap-2 pt-1">
+            <button id="btnDupKeyframe" class="flex-1 py-2.5 rounded-lg bg-surface-700 hover:bg-surface-600 border border-slate-600 text-slate-200 text-xs font-medium" data-i18n="btnDupKf">Duplicar KF</button>
+            <button id="btnDelKeyframe" class="flex-1 py-2.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-medium" data-i18n="btnDelKf">Borrar KF</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- TIMELINE SECTION (Collapsible & Resizable) -->
+  <section id="timelineSection" class="bg-surface-800 border-t border-slate-700 flex flex-col shrink-0 overflow-hidden" style="height: 220px;">
+    <!-- Resize Handle Bar -->
+    <div id="timelineResizeHandle" class="drag-handle h-3 bg-surface-900/95 border-b border-slate-700/70 flex items-center justify-center shrink-0">
+      <div class="w-12 h-1 rounded-full bg-slate-500"></div>
+    </div>
+
+    <!-- Timeline Controls Bar -->
+    <div class="flex items-center justify-between px-2 py-1.5 bg-surface-900 border-b border-slate-700/80 gap-2 overflow-x-auto shrink-0">
+      <!-- Playback -->
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btnToStart" class="w-8 h-8 rounded-lg bg-surface-700 hover:bg-surface-600 text-slate-200 flex items-center justify-center" title="Start">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button id="btnPlayPause" class="w-9 h-8 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow" title="Play / Pause">
+          <svg id="iconPlay" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="iconPause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+        <button id="btnToEnd" class="w-8 h-8 rounded-lg bg-surface-700 hover:bg-surface-600 text-slate-200 flex items-center justify-center" title="End">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+        <div class="flex items-center gap-1 ml-1 bg-surface-700/70 rounded-lg px-2 py-1 border border-slate-600/50">
+          <span class="text-[10px] text-slate-400">FPS</span>
+          <input type="number" id="inpFps" value="30" min="1" max="120" class="w-10 bg-transparent text-xs font-mono text-slate-100 text-center focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Layer, Keyframe, Zoom & Collapse Actions -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnAddLayer" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold" data-i18n="btnAddLayer">
+          + Capa
+        </button>
+        <button id="btnAddKeyframe" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/35 border border-indigo-500/50 text-indigo-200 text-[11px] font-semibold" data-i18n="btnAddKf">
+          + Keyframe
+        </button>
+        <div class="flex items-center gap-1 bg-surface-700/70 rounded-lg px-1.5 py-1 border border-slate-600/50">
+          <button id="btnTlZoomOut" class="w-5 h-5 rounded bg-surface-600 text-xs font-bold">−</button>
+          <input type="range" id="rngTlZoom" min="12" max="48" value="24" class="w-14 hidden sm:block" />
+          <button id="btnTlZoomIn" class="w-5 h-5 rounded bg-surface-600 text-xs font-bold">+</button>
+        </div>
+        <button id="btnToggleTimeline" class="px-2.5 py-1.5 rounded-lg bg-surface-700 hover:bg-surface-600 text-slate-200 text-[11px] font-semibold border border-slate-600/60" data-i18n-title="tipHideTimeline" title="Ocultar línea de tiempo">
+          ▼
+        </button>
+      </div>
+    </div>
+
+    <!-- Timeline Grid (Left Layer Headers + Right Scrollable Tracks) -->
+    <div id="timelineBody" class="flex-1 flex min-h-0 overflow-hidden">
+      <!-- Layer Headers Column -->
+      <div class="w-40 sm:w-48 shrink-0 bg-surface-800 border-r border-slate-700 flex flex-col overflow-hidden">
+        <div class="h-7 px-2 flex items-center justify-between bg-surface-900/80 border-b border-slate-700 text-[10px] font-semibold text-slate-400 uppercase tracking-wide shrink-0">
+          <span data-i18n="lblLayersHeader">Capas</span>
+          <span id="layerCountBadge" class="font-mono text-slate-300">1</span>
+        </div>
+        <div id="layerHeadersList" class="flex-1 overflow-y-auto overflow-x-hidden divide-y divide-slate-700/60"></div>
+      </div>
+
+      <!-- Tracks Scrollable Area -->
+      <div id="timelineScroll" class="flex-1 overflow-auto bg-surface-900 relative">
+        <div id="timelineContent" class="relative min-w-full">
+          <div id="frameRuler" class="h-7 bg-surface-800/95 border-b border-slate-700 sticky top-0 z-20 flex items-end cursor-pointer"></div>
+          <div id="tracksList" class="relative divide-y divide-slate-800"></div>
+          <div id="playhead" class="absolute top-0 bottom-0 w-0.5 bg-rose-500 z-30 pointer-events-none">
+            <div class="w-3 h-3 -ml-[5px] bg-rose-500 rounded-b-sm shadow"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. IMPORT MENU MODAL -->
+  <div id="modalImport" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-surface-800 rounded-2xl border border-slate-600/80 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700">
+        <h2 class="text-sm font-bold text-slate-100" data-i18n="importModalTitle">Importar Archivos</h2>
+        <button data-close="modalImport" class="w-7 h-7 rounded-lg bg-surface-700 text-slate-300 hover:bg-surface-600">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <button id="btnTriggerSheetImport" class="w-full p-3 rounded-xl bg-surface-700 hover:bg-surface-600 border border-slate-600 flex items-center gap-3 text-left transition">
+          <div class="w-10 h-10 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-slate-100" data-i18n="importSheetTitle">Importar Spritesheet (PNG)</div>
+            <div class="text-[11px] text-slate-400" data-i18n="importSheetDesc">Agrega una imagen y asígnala a tus capas.</div>
+          </div>
+        </button>
+
+        <button id="btnTriggerAnm2Import" class="w-full p-3 rounded-xl bg-surface-700 hover:bg-surface-600 border border-slate-600 flex items-center gap-3 text-left transition">
+          <div class="w-10 h-10 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-slate-100" data-i18n="importAnm2Title">Importar archivo .anm2 / .xml</div>
+            <div class="text-[11px] text-slate-400" data-i18n="importAnm2Desc">Carga un proyecto existente de TBOI Repentance.</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. SPRITESHEET CROP & PIVOT PICKER MODAL -->
+  <div id="modalCrop" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-4xl h-[92vh] bg-surface-800 rounded-2xl border border-slate-600/80 shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-2.5 bg-surface-900 border-b border-slate-700 shrink-0 gap-2">
+        <div class="min-w-0">
+          <h2 class="text-sm font-bold text-slate-100 truncate" data-i18n="cropModalTitle">Selector Visual de Spritesheet</h2>
+          <p class="text-[10px] text-slate-400 truncate" data-i18n="cropModalSub">Arrastra para seleccionar un área y usa Auto-seleccionar para ajustarla al objeto.</p>
+        </div>
+        <button data-close="modalCrop" class="w-8 h-8 rounded-lg bg-surface-700 text-slate-300 hover:bg-surface-600 shrink-0">✕</button>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-surface-800 border-b border-slate-700 text-xs shrink-0">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btnCropModeSelect" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold" data-i18n="cropModeSelect">Recortar</button>
+          <button id="btnCropModePivot" class="px-2.5 py-1.5 rounded-lg bg-surface-700 text-amber-300 font-semibold border border-amber-500/40" data-i18n="cropModePivot">Pivote</button>
+          <button id="btnCropModePan" class="px-2.5 py-1.5 rounded-lg bg-surface-700 text-slate-300 font-semibold border border-slate-600" data-i18n="cropModePan">Mover</button>
+          <button id="btnAutoSelect" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold flex items-center gap-1 shadow">
+            <span>✦</span> <span data-i18n="btnAutoSelect">Auto-seleccionar</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <select id="cropSheetSelect" class="bg-surface-900 border border-slate-600 rounded-lg px-2 py-1 text-xs text-slate-200 max-w-[140px]"></select>
+          <button id="btnCropZoomOut" class="w-7 h-7 rounded bg-surface-700 font-bold">−</button>
+          <span id="cropZoomLabel" class="font-mono text-[11px] w-10 text-center">400%</span>
+          <button id="btnCropZoomIn" class="w-7 h-7 rounded bg-surface-700 font-bold">+</button>
+        </div>
+      </div>
+
+      <!-- Interactive Spritesheet Canvas -->
+      <div id="cropCanvasWrap" class="flex-1 checker-bg relative overflow-hidden">
+        <canvas id="cropCanvas" class="w-full h-full"></canvas>
+      </div>
+
+      <!-- Coordinates & Apply Footer -->
+      <div class="p-3 bg-surface-900 border-t border-slate-700 flex flex-wrap items-end justify-between gap-3 shrink-0">
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-[10px]">
+          <label class="flex flex-col text-slate-400">XCrop
+            <input type="number" id="cX" class="mt-0.5 w-16 bg-surface-800 border border-slate-600 rounded px-1.5 py-1 font-mono text-xs text-slate-100" />
+          </label>
+          <label class="flex flex-col text-slate-400">YCrop
+            <input type="number" id="cY" class="mt-0.5 w-16 bg-surface-800 border border-slate-600 rounded px-1.5 py-1 font-mono text-xs text-slate-100" />
+          </label>
+          <label class="flex flex-col text-slate-400">Width
+            <input type="number" id="cW" min="1" class="mt-0.5 w-16 bg-surface-800 border border-slate-600 rounded px-1.5 py-1 font-mono text-xs text-slate-100" />
+          </label>
+          <label class="flex flex-col text-slate-400">Height
+            <input type="number" id="cH" min="1" class="mt-0.5 w-16 bg-surface-800 border border-slate-600 rounded px-1.5 py-1 font-mono text-xs text-slate-100" />
+          </label>
+          <label class="flex flex-col text-amber-400">XPivot
+            <input type="number" id="cPX" class="mt-0.5 w-16 bg-surface-800 border border-amber-500/40 rounded px-1.5 py-1 font-mono text-xs text-slate-100" />
+          </label>
+          <label class="flex flex-col text-amber-400">YPivot
+            <input type="number" id="cPY" class="mt-0.5 w-16 bg-surface-800 border border-amber-500/40 rounded px-1.5 py-1 font-mono text-xs text-slate-100" />
+          </label>
+        </div>
+        <div class="flex items-center gap-2 ml-auto">
+          <button data-close="modalCrop" class="px-3 py-2 rounded-lg bg-surface-700 text-slate-200 text-xs font-medium" data-i18n="btnCancel">Cancelar</button>
+          <button id="btnApplyCrop" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow" data-i18n="btnApplyCrop">Aplicar al Keyframe</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. XML PREVIEW MODAL -->
+  <div id="modalXml" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-3xl h-[82vh] bg-surface-800 rounded-2xl border border-slate-600/80 shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 bg-surface-900 border-b border-slate-700">
+        <h2 class="text-sm font-bold text-slate-100" data-i18n="xmlModalTitle">Vista Previa XML (.anm2)</h2>
+        <div class="flex items-center gap-2">
+          <button id="btnCopyXml" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium" data-i18n="btnCopy">Copiar</button>
+          <button data-close="modalXml" class="w-7 h-7 rounded-lg bg-surface-700 text-slate-300">✕</button>
+        </div>
+      </div>
+      <textarea id="xmlPreviewText" readonly class="flex-1 w-full bg-surface-900 text-emerald-300 font-mono text-[11px] p-3 focus:outline-none resize-none leading-relaxed"></textarea>
+    </div>
+  </div>
+
+  <!-- 4. CLEAR ALL CONFIRMATION MODAL -->
+  <div id="modalConfirmClear" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-surface-800 rounded-2xl border border-rose-500/50 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 bg-surface-900 border-b border-slate-700">
+        <h2 class="text-sm font-bold text-rose-300" data-i18n="clearModalTitle">Eliminar todo</h2>
+        <button data-close="modalConfirmClear" class="w-7 h-7 rounded-lg bg-surface-700 text-slate-300 hover:bg-surface-600">✕</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <p class="text-xs text-slate-200 leading-relaxed" data-i18n="clearModalMsg">¿Eliminar todo y empezar de cero? Podrás deshacerlo con el botón Deshacer (↶).</p>
+        <div class="flex items-center justify-end gap-2">
+          <button data-close="modalConfirmClear" class="px-3 py-2 rounded-lg bg-surface-700 hover:bg-surface-600 text-slate-200 text-xs font-medium" data-i18n="btnCancel">Cancelar</button>
+          <button id="btnConfirmClearAll" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shadow" data-i18n="btnConfirmClear">Sí, eliminar todo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-xl bg-slate-900/95 border border-slate-600 text-slate-100 text-xs font-medium shadow-xl pointer-events-none opacity-0 transition-opacity duration-200"></div>
+
+  <script>
+    // =========================================================================
+    // I18N (Español / English)
+    // =========================================================================
+    const i18n = {
+      es: {
+        btnImport: 'Importar',
+        btnExport: 'Exportar',
+        lblAnimation: 'Animación:',
+        tipNewAnim: 'Nueva Animación',
+        tipRenameAnim: 'Renombrar Animación',
+        tipDupAnim: 'Duplicar Animación',
+        tipDelAnim: 'Eliminar Animación',
+        lblLoop: 'Loop',
+        lblDefault: 'Default',
+        btnGrid: 'Grid',
+        btnPivot: 'Pivote',
+        modePos: 'Pos',
+        modePiv: 'Piv',
+        modePan: 'Pan',
+        btnCenter: 'Centrar',
+        lblLayerShort: 'Capa',
+        emptyHintTitle: 'Lienzo vacío',
+        emptyHintSub: 'Importa un Spritesheet (PNG) o un archivo .anm2 para comenzar',
+        inspectorTitle: 'Opciones del Fotograma',
+        hide: 'Ocultar ▼',
+        show: 'Mostrar ▲',
+        noKfSelected: 'No hay keyframe seleccionado.',
+        btnCreateKfHere: '+ Crear Keyframe aquí',
+        lblCropSection: 'Recorte de Spritesheet',
+        btnPickSprite: 'Elegir Sprite',
+        lblDelay: 'Duración (frames)',
+        lblInterpolated: 'Interpolado',
+        lblVisible: 'Visible',
+        lblPosX: 'Posición X',
+        lblPosY: 'Posición Y',
+        lblPivX: 'Pivote X',
+        lblPivY: 'Pivote Y',
+        lblScaleX: 'Escala X (%)',
+        lblScaleY: 'Escala Y (%)',
+        lblRotation: 'Rotación (°)',
+        lblOpacity: 'Opacidad (Alpha)',
+        btnDupKf: 'Duplicar KF',
+        btnDelKf: 'Borrar KF',
+        btnAddLayer: '+ Capa',
+        btnAddKf: '+ Keyframe',
+        lblLayersHeader: 'Capas',
+        importModalTitle: 'Importar Archivos',
+        importSheetTitle: 'Importar Spritesheet (PNG)',
+        importSheetDesc: 'Agrega una imagen y asígnala a tus capas.',
+        importAnm2Title: 'Importar archivo .anm2 / .xml',
+        importAnm2Desc: 'Carga un proyecto existente de TBOI Repentance.',
+        cropModalTitle: 'Selector Visual de Spritesheet',
+        cropModalSub: 'Arrastra para seleccionar un área y usa Auto-seleccionar para ajustarla al objeto.',
+        cropModeSelect: 'Recortar',
+        cropModePivot: 'Pivote',
+        cropModePan: 'Mover',
+        btnAutoSelect: 'Auto-seleccionar',
+        btnCancel: 'Cancelar',
+        btnApplyCrop: 'Aplicar al Keyframe',
+        xmlModalTitle: 'Vista Previa XML (.anm2)',
+        btnCopy: 'Copiar',
+        toastNoSheet: 'Primero importa un Spritesheet (PNG).',
+        toastAutoEmpty: 'No se encontraron píxeles visibles en esa área.',
+        toastAutoOk: 'Ajustado al objeto',
+        toastCropApplied: 'Recorte y pivote aplicados',
+        toastXmlCopied: 'XML copiado al portapapeles',
+        toastExported: 'Archivo .anm2 descargado',
+        toastNeedAnim: 'Debe existir al menos una animación.',
+        toastKfAdded: 'Keyframe agregado',
+        toastSelectKf: 'Selecciona un keyframe primero.',
+        promptLayerName: 'Nombre de la capa:',
+        promptNewAnim: 'Nombre de la nueva animación:',
+        promptRenameAnim: 'Nuevo nombre:',
+        tipUndo: 'Deshacer (Ctrl+Z)',
+        tipRedo: 'Rehacer (Ctrl+Y)',
+        tipClearAll: 'Eliminar todo',
+        tipHideTimeline: 'Ocultar línea de tiempo',
+        btnShowTimeline: '▲ Línea de tiempo',
+        clearModalTitle: 'Eliminar todo',
+        clearModalMsg: '¿Eliminar todo y empezar de cero? Podrás deshacerlo con el botón Deshacer (↶).',
+        btnConfirmClear: 'Sí, eliminar todo',
+        toastUndone: 'Deshecho',
+        toastRedone: 'Rehecho',
+        toastCleared: 'Proyecto reiniciado'
+      },
+      en: {
+        btnImport: 'Import',
+        btnExport: 'Export',
+        lblAnimation: 'Animation:',
+        tipNewAnim: 'New Animation',
+        tipRenameAnim: 'Rename Animation',
+        tipDupAnim: 'Duplicate Animation',
+        tipDelAnim: 'Delete Animation',
+        lblLoop: 'Loop',
+        lblDefault: 'Default',
+        btnGrid: 'Grid',
+        btnPivot: 'Pivot',
+        modePos: 'Pos',
+        modePiv: 'Piv',
+        modePan: 'Pan',
+        btnCenter: 'Center',
+        lblLayerShort: 'Layer',
+        emptyHintTitle: 'Empty canvas',
+        emptyHintSub: 'Import a Spritesheet (PNG) or an .anm2 file to get started',
+        inspectorTitle: 'Frame Options',
+        hide: 'Hide ▼',
+        show: 'Show ▲',
+        noKfSelected: 'No keyframe selected.',
+        btnCreateKfHere: '+ Create Keyframe here',
+        lblCropSection: 'Spritesheet Crop',
+        btnPickSprite: 'Pick Sprite',
+        lblDelay: 'Duration (frames)',
+        lblInterpolated: 'Interpolated',
+        lblVisible: 'Visible',
+        lblPosX: 'Position X',
+        lblPosY: 'Position Y',
+        lblPivX: 'Pivot X',
+        lblPivY: 'Pivot Y',
+        lblScaleX: 'Scale X (%)',
+        lblScaleY: 'Scale Y (%)',
+        lblRotation: 'Rotation (°)',
+        lblOpacity: 'Opacity (Alpha)',
+        btnDupKf: 'Duplicate KF',
+        btnDelKf: 'Delete KF',
+        btnAddLayer: '+ Layer',
+        btnAddKf: '+ Keyframe',
+        lblLayersHeader: 'Layers',
+        importModalTitle: 'Import Files',
+        importSheetTitle: 'Import Spritesheet (PNG)',
+        importSheetDesc: 'Add an image and assign it to your layers.',
+        importAnm2Title: 'Import .anm2 / .xml file',
+        importAnm2Desc: 'Load an existing TBOI Repentance project.',
+        cropModalTitle: 'Visual Spritesheet Picker',
+        cropModalSub: 'Drag to select an area and press Auto-select to snap tightly to the sprite.',
+        cropModeSelect: 'Crop',
+        cropModePivot: 'Pivot',
+        cropModePan: 'Pan',
+        btnAutoSelect: 'Auto-select',
+        btnCancel: 'Cancel',
+        btnApplyCrop: 'Apply to Keyframe',
+        xmlModalTitle: 'XML Preview (.anm2)',
+        btnCopy: 'Copy',
+        toastNoSheet: 'Import a Spritesheet (PNG) first.',
+        toastAutoEmpty: 'No visible pixels found in the selected area.',
+        toastAutoOk: 'Snapped to sprite',
+        toastCropApplied: 'Crop and pivot applied',
+        toastXmlCopied: 'XML copied to clipboard',
+        toastExported: '.anm2 file downloaded',
+        toastNeedAnim: 'At least one animation is required.',
+        toastKfAdded: 'Keyframe added',
+        toastSelectKf: 'Select a keyframe first.',
+        promptLayerName: 'Layer name:',
+        promptNewAnim: 'New animation name:',
+        promptRenameAnim: 'New name:',
+        tipUndo: 'Undo (Ctrl+Z)',
+        tipRedo: 'Redo (Ctrl+Y)',
+        tipClearAll: 'Clear all',
+        tipHideTimeline: 'Hide timeline',
+        btnShowTimeline: '▲ Timeline',
+        clearModalTitle: 'Clear all',
+        clearModalMsg: 'Delete everything and start fresh? You can undo this with the Undo button (↶).',
+        btnConfirmClear: 'Yes, clear all',
+        toastUndone: 'Undone',
+        toastRedone: 'Redone',
+        toastCleared: 'Project reset'
+      }
+    };
+
+    let currentLang = 'es';
+    function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) || key; }
+
+    function applyTranslations() {
+      document.documentElement.lang = currentLang;
+      document.getElementById('btnLangToggle').textContent = currentLang.toUpperCase();
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = t(el.dataset.i18nTitle);
+      });
+      const inspCollapsed = document.getElementById('inspectorBody').classList.contains('hidden');
+      document.getElementById('btnToggleInspector').textContent = inspCollapsed ? t('show') : t('hide');
+    }
+
+    // =========================================================================
+    // DEFAULT FRAME FACTORY (Reparado para que sea 100% funcional)
+    // =========================================================================
+    function makeDefaultFrame(overrides = {}) {
+      return {
+        xPosition: 0,
+        yPosition: 0,
+        xPivot: 0,
+        yPivot: 0,
+        xCrop: 0,
+        yCrop: 0,
+        width: 32,
+        height: 32,
+        xScale: 100,
+        yScale: 100,
+        delay: 1,
+        visible: true,
+        redTint: 255,
+        greenTint: 255,
+        blueTint: 255,
+        alphaTint: 255,
+        redOffset: 0,
+        greenOffset: 0,
+        blueOffset: 0,
+        rotation: 0,
+        interpolated: false,
+        ...overrides
+      };
+    }
+
+    // =========================================================================
+    // STATE & DATA MODEL
+    // =========================================================================
+    const state = {
+      fileName: 'nuevo.anm2',
+      info: {
+        CreatedBy: 'ANM2 Mobile Studio',
+        CreatedOn: new Date().toLocaleString(),
+        Version: '1',
+        Fps: 30
+      },
+      content: {
+        spritesheets: [],
+        layers: [],
+        nulls: [],
+        events: []
+      },
+      defaultAnimation: 'Idle',
+      animations: [],
+
+      activeAnimIdx: 0,
+      selectedLayerId: 0,
+      selectedKfIndex: 0,
+      currentFrame: 0,
+      isPlaying: false,
+      lastTick: 0,
+      accumulator: 0,
+
+      tlZoom: 24,
+      tlCollapsed: false,
+      tlHeight: 220,
+      inspCollapsed: false,
+      inspHeight: 220,
+
+      showGrid: true,
+      showPivot: true,
+      dragMode: 'pos',
+      camX: 0,
+      camY: 0,
+      camZoom: 3,
+
+      cropMode: 'select',
+      cropZoom: 4,
+      cropCamX: 0,
+      cropCamY: 0,
+      cropSheetId: 0,
+      cropRect: { x: 0, y: 0, w: 32, h: 32, px: 16, py: 32 }
+    };
+
+    // =========================================================================
+    // UNDO / REDO HISTORY STACK
+    // =========================================================================
+    const MAX_HISTORY = 40;
+    const history = { undo: [], redo: [] };
+    const imageCache = new Map();
+
+    function captureSnapshot() {
+      state.content.spritesheets.forEach(s => {
+        if (s.img) imageCache.set(s.id, s.img);
+      });
+      return JSON.stringify({
+        fileName: state.fileName,
+        info: state.info,
+        content: {
+          spritesheets: state.content.spritesheets.map(s => ({ id: s.id, path: s.path, dataUrl: s.dataUrl || '' })),
+          layers: state.content.layers,
+          nulls: state.content.nulls,
+          events: state.content.events
+        },
+        defaultAnimation: state.defaultAnimation,
+        animations: state.animations,
+        activeAnimIdx: state.activeAnimIdx,
+        selectedLayerId: state.selectedLayerId,
+        selectedKfIndex: state.selectedKfIndex,
+        currentFrame: state.currentFrame
+      });
+    }
+
+    function restoreSnapshot(snapJson) {
+      const snap = JSON.parse(snapJson);
+      state.fileName = snap.fileName;
+      state.info = snap.info;
+      state.content.layers = snap.content.layers;
+      state.content.nulls = snap.content.nulls || [];
+      state.content.events = snap.content.events || [];
+      state.content.spritesheets = snap.content.spritesheets.map(s => {
+        let img = imageCache.get(s.id) || null;
+        if (!img && s.dataUrl) {
+          img = new Image();
+          img.onload = () => renderPreview();
+          img.src = s.dataUrl;
+          imageCache.set(s.id, img);
+        }
+        return { id: s.id, path: s.path, dataUrl: s.dataUrl, img };
+      });
+      state.defaultAnimation = snap.defaultAnimation;
+      state.animations = snap.animations;
+      state.activeAnimIdx = Math.min(snap.activeAnimIdx || 0, Math.max(0, state.animations.length - 1));
+      state.selectedLayerId = snap.selectedLayerId;
+      state.selectedKfIndex = snap.selectedKfIndex || 0;
+      state.currentFrame = snap.currentFrame || 0;
+      syncAllUI();
+    }
+
+    function pushHistory() {
+      history.undo.push(captureSnapshot());
+      if (history.undo.length > MAX_HISTORY) history.undo.shift();
+      history.redo = [];
+      updateUndoRedoButtons();
+    }
+
+    function updateUndoRedoButtons() {
+      document.getElementById('btnUndo').disabled = history.undo.length === 0;
+      document.getElementById('btnRedo').disabled = history.redo.length === 0;
+    }
+
+    function undo() {
+      if (!history.undo.length) return;
+      history.redo.push(captureSnapshot());
+      const prev = history.undo.pop();
+      restoreSnapshot(prev);
+      updateUndoRedoButtons();
+      showToast(t('toastUndone'));
+    }
+
+    function redo() {
+      if (!history.redo.length) return;
+      history.undo.push(captureSnapshot());
+      const next = history.redo.pop();
+      restoreSnapshot(next);
+      updateUndoRedoButtons();
+      showToast(t('toastRedone'));
+    }
+
+    function initEmptyProject() {
+      state.fileName = 'nuevo.anm2';
+      state.content.spritesheets = [];
+      state.content.layers = [
+        { id: 0, name: 'Layer 0', spritesheetId: 0 }
+      ];
+      state.animations = [
+        {
+          name: 'Idle',
+          frameNum: 1,
+          loop: true,
+          layerAnimations: {
+            0: {
+              visible: true,
+              frames: [makeDefaultFrame({ delay: 1 })]
+            }
+          }
+        }
+      ];
+      state.defaultAnimation = 'Idle';
+      state.activeAnimIdx = 0;
+      state.selectedLayerId = 0;
+      state.selectedKfIndex = 0;
+      state.currentFrame = 0;
+      syncAllUI();
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('opacity-0'), 2200);
+    }
+
+    function getActiveAnim() { return state.animations[state.activeAnimIdx] || null; }
+
+    function getLayerAnim(layerId) {
+      const anim = getActiveAnim();
+      if (!anim) return null;
+      if (!anim.layerAnimations[layerId]) {
+        anim.layerAnimations[layerId] = { visible: true, frames: [] };
+      }
+      return anim.layerAnimations[layerId];
+    }
+
+    function computeAnimFrameNum(anim) {
+      if (!anim) return 1;
+      let maxF = 1;
+      for (const layer of state.content.layers) {
+        const la = anim.layerAnimations[layer.id];
+        if (!la) continue;
+        const total = la.frames.reduce((s, f) => s + Math.max(1, f.delay), 0);
+        if (total > maxF) maxF = total;
+      }
+      anim.frameNum = maxF;
+      return maxF;
+    }
+
+    function getActiveFrameAt(la, timeFrame) {
+      if (!la || !la.frames.length) return null;
+      let acc = 0;
+      for (let i = 0; i < la.frames.length; i++) {
+        const f = la.frames[i];
+        const d = Math.max(1, f.delay);
+        if (timeFrame >= acc && timeFrame < acc + d) {
+          const next = la.frames[i + 1];
+          if (f.interpolated && next && d > 1) {
+            const k = (timeFrame - acc) / d;
+            return {
+              ...f,
+              xPosition: f.xPosition + (next.xPosition - f.xPosition) * k,
+              yPosition: f.yPosition + (next.yPosition - f.yPosition) * k,
+              xScale: f.xScale + (next.xScale - f.xScale) * k,
+              yScale: f.yScale + (next.yScale - f.yScale) * k,
+              rotation: f.rotation + (next.rotation - f.rotation) * k,
+              alphaTint: Math.round(f.alphaTint + (next.alphaTint - f.alphaTint) * k)
+            };
+          }
+          return f;
+        }
+        acc += d;
+      }
+      return null;
+    }
+
+    function getKeyframeStartTime(la, kfIdx) {
+      let acc = 0;
+      for (let i = 0; i < kfIdx && i < la.frames.length; i++) {
+        acc += Math.max(1, la.frames[i].delay);
+      }
+      return acc;
+    }
+
+    // =========================================================================
+    // XML GENERATION & PARSING (.ANM2)
+    // =========================================================================
+    function escXml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function generateAnm2Xml() {
+      const sheetsXml = state.content.spritesheets
+        .map(s => `      <Spritesheet Path="${escXml(s.path)}" Id="${s.id}"/>`)
+        .join('\n');
+
+      const layersXml = state.content.layers
+        .map(l => `      <Layer Name="${escXml(l.name)}" Id="${l.id}" SpritesheetId="${l.spritesheetId}"/>`)
+        .join('\n');
+
+      const animsXml = state.animations.map(anim => {
+        const frameNum = computeAnimFrameNum(anim);
+        const layerAnimsXml = state.content.layers.map(layer => {
+          const la = anim.layerAnimations[layer.id] || { visible: true, frames: [] };
+          const framesXml = la.frames.map(f =>
+            `          <Frame XPosition="${Math.round(f.xPosition)}" YPosition="${Math.round(f.yPosition)}" XPivot="${Math.round(f.xPivot)}" YPivot="${Math.round(f.yPivot)}" XCrop="${Math.round(f.xCrop)}" YCrop="${Math.round(f.yCrop)}" Width="${Math.round(f.width)}" Height="${Math.round(f.height)}" XScale="${Math.round(f.xScale)}" YScale="${Math.round(f.yScale)}" Delay="${Math.max(1, Math.round(f.delay))}" Visible="${f.visible ? 'true' : 'false'}" RedTint="${f.redTint}" GreenTint="${f.greenTint}" BlueTint="${f.blueTint}" AlphaTint="${f.alphaTint}" RedOffset="${f.redOffset}" GreenOffset="${f.greenOffset}" BlueOffset="${f.blueOffset}" Rotation="${Math.round(f.rotation)}" Interpolated="${f.interpolated ? 'true' : 'false'}"/>`
+          ).join('\n');
+          return `        <LayerAnimation LayerId="${layer.id}" Visible="${la.visible ? 'true' : 'false'}">\n${framesXml}\n        </LayerAnimation>`;
+        }).join('\n');
+
+        return `    <Animation Name="${escXml(anim.name)}" FrameNum="${frameNum}" Loop="${anim.loop ? 'true' : 'false'}">
+      <RootAnimation>
+        <Frame XPosition="0" YPosition="0" XScale="100" YScale="100" Delay="${frameNum}" Visible="true" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
+      </RootAnimation>
+      <LayerAnimations>
+${layerAnimsXml}
+      </LayerAnimations>
+      <NullAnimations/>
+      <Triggers/>
+    </Animation>`;
+      }).join('\n');
+
+      return `<AnimatedActor>
+  <Info CreatedBy="${escXml(state.info.CreatedBy)}" CreatedOn="${escXml(state.info.CreatedOn)}" Version="${escXml(state.info.Version)}" Fps="${state.info.Fps}"/>
+  <Content>
+    <Spritesheets>
+${sheetsXml}
+    </Spritesheets>
+    <Layers>
+${layersXml}
+    </Layers>
+    <Nulls/>
+    <Events/>
+  </Content>
+  <Animations DefaultAnimation="${escXml(state.defaultAnimation)}">
+${animsXml}
+  </Animations>
+</AnimatedActor>`;
+    }
+
+    function parseAnm2Xml(xmlText, fileName) {
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(xmlText, 'text/xml');
+        if (doc.querySelector('parsererror')) throw new Error('Invalid XML');
+
+        const infoEl = doc.querySelector('Info');
+        if (infoEl) {
+          state.info.Fps = parseInt(infoEl.getAttribute('Fps') || '30', 10);
+          state.info.CreatedBy = infoEl.getAttribute('CreatedBy') || 'TBOI';
+          state.info.Version = infoEl.getAttribute('Version') || '1';
+        }
+
+        const oldSheets = state.content.spritesheets;
+        const newSheets = Array.from(doc.querySelectorAll('Content > Spritesheets > Spritesheet')).map(el => {
+          const id = parseInt(el.getAttribute('Id') || '0', 10);
+          const path = el.getAttribute('Path') || 'sheet.png';
+          const match = oldSheets.find(s => s.path === path || s.id === id);
+          return {
+            id,
+            path,
+            img: match ? match.img : (oldSheets[0]?.img || null),
+            dataUrl: match ? match.dataUrl : (oldSheets[0]?.dataUrl || '')
+          };
+        });
+        if (newSheets.length) state.content.spritesheets = newSheets;
+
+        state.content.layers = Array.from(doc.querySelectorAll('Content > Layers > Layer')).map(el => ({
+          id: parseInt(el.getAttribute('Id') || '0', 10),
+          name: el.getAttribute('Name') || 'Layer',
+          spritesheetId: parseInt(el.getAttribute('SpritesheetId') || '0', 10)
+        }));
+
+        const animsRoot = doc.querySelector('Animations');
+        state.defaultAnimation = animsRoot?.getAttribute('DefaultAnimation') || '';
+        state.animations = Array.from(doc.querySelectorAll('Animations > Animation')).map(aEl => {
+          const layerAnimations = {};
+          aEl.querySelectorAll('LayerAnimations > LayerAnimation').forEach(laEl => {
+            const lid = parseInt(laEl.getAttribute('LayerId') || '0', 10);
+            const frames = Array.from(laEl.querySelectorAll('Frame')).map(fEl => ({
+              xPosition: parseFloat(fEl.getAttribute('XPosition') || '0'),
+              yPosition: parseFloat(fEl.getAttribute('YPosition') || '0'),
+              xPivot: parseFloat(fEl.getAttribute('XPivot') || '0'),
+              yPivot: parseFloat(fEl.getAttribute('YPivot') || '0'),
+              xCrop: parseFloat(fEl.getAttribute('XCrop') || '0'),
+              yCrop: parseFloat(fEl.getAttribute('YCrop') || '0'),
+              width: parseFloat(fEl.getAttribute('Width') || '0'),
+              height: parseFloat(fEl.getAttribute('Height') || '0'),
+              xScale: parseFloat(fEl.getAttribute('XScale') || '100'),
+              yScale: parseFloat(fEl.getAttribute('YScale') || '100'),
+              delay: Math.max(1, parseInt(fEl.getAttribute('Delay') || '1', 10)),
+              visible: (fEl.getAttribute('Visible') || 'true') === 'true',
+              redTint: parseInt(fEl.getAttribute('RedTint') || '255', 10),
+              greenTint: parseInt(fEl.getAttribute('GreenTint') || '255', 10),
+              blueTint: parseInt(fEl.getAttribute('BlueTint') || '255', 10),
+              alphaTint: parseInt(fEl.getAttribute('AlphaTint') || '255', 10),
+              redOffset: parseInt(fEl.getAttribute('RedOffset') || '0', 10),
+              greenOffset: parseInt(fEl.getAttribute('GreenOffset') || '0', 10),
+              blueOffset: parseInt(fEl.getAttribute('BlueOffset') || '0', 10),
+              rotation: parseFloat(fEl.getAttribute('Rotation') || '0'),
+              interpolated: (fEl.getAttribute('Interpolated') || 'false') === 'true'
+            }));
+            layerAnimations[lid] = {
+              visible: (laEl.getAttribute('Visible') || 'true') === 'true',
+              frames
+            };
+          });
+          return {
+            name: aEl.getAttribute('Name') || 'Anim',
+            frameNum: parseInt(aEl.getAttribute('FrameNum') || '1', 10),
+            loop: (aEl.getAttribute('Loop') || 'true') === 'true',
+            layerAnimations
+          };
+        });
+
+        state.fileName = fileName;
+        state.activeAnimIdx = 0;
+        state.selectedLayerId = state.content.layers[0]?.id ?? null;
+        state.selectedKfIndex = 0;
+        state.currentFrame = 0;
+        syncAllUI();
+        showToast(`${fileName}`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    // =========================================================================
+    // RENDER: PREVIEW CANVAS
+    // =========================================================================
+    const previewCanvas = document.getElementById('previewCanvas');
+    const previewCtx = previewCanvas.getContext('2d');
+
+    function resizePreviewCanvas() {
+      const wrap = document.getElementById('previewContainer');
+      const rect = wrap.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      previewCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      previewCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      previewCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderPreview();
+    }
+
+    function renderPreview() {
+      const w = previewCanvas.clientWidth;
+      const h = previewCanvas.clientHeight;
+      const ctx = previewCtx;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2 + state.camX;
+      const cy = h / 2 + 24 + state.camY;
+      const zoom = state.camZoom;
+
+      if (state.showGrid) {
+        const step = 16 * zoom;
+        if (step >= 8) {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = cx % step; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+          for (let y = cy % step; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+          ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+      }
+
+      const hasAnySheet = state.content.spritesheets.some(s => s.img);
+      document.getElementById('emptyCanvasHint').classList.toggle('hidden', hasAnySheet);
+
+      const anim = getActiveAnim();
+      if (!anim) return;
+
+      for (const layer of state.content.layers) {
+        const la = anim.layerAnimations[layer.id];
+        if (!la || !la.visible) continue;
+        const frame = getActiveFrameAt(la, state.currentFrame);
+        if (!frame || !frame.visible || frame.width <= 0 || frame.height <= 0) continue;
+
+        const sheet = state.content.spritesheets.find(s => s.id === layer.spritesheetId) || state.content.spritesheets[0];
+        if (!sheet || !sheet.img) continue;
+
+        ctx.save();
+        ctx.translate(cx + frame.xPosition * zoom, cy + frame.yPosition * zoom);
+        ctx.rotate((frame.rotation * Math.PI) / 180);
+        ctx.scale((frame.xScale / 100) * zoom, (frame.yScale / 100) * zoom);
+        ctx.globalAlpha = Math.max(0, Math.min(1, frame.alphaTint / 255));
+        ctx.imageSmoothingEnabled = false;
+
+        ctx.drawImage(
+          sheet.img,
+          frame.xCrop, frame.yCrop, frame.width, frame.height,
+          -frame.xPivot, -frame.yPivot, frame.width, frame.height
+        );
+
+        if (state.showPivot && layer.id === state.selectedLayerId) {
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+          ctx.lineWidth = 1 / zoom;
+          ctx.strokeRect(-frame.xPivot, -frame.yPivot, frame.width, frame.height);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.moveTo(-4, 0); ctx.lineTo(4, 0);
+          ctx.moveTo(0, -4); ctx.lineTo(0, 4);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      document.getElementById('statusFrame').textContent = state.currentFrame;
+      document.getElementById('statusTotalFrames').textContent = anim.frameNum;
+      const selLayer = state.content.layers.find(l => l.id === state.selectedLayerId);
+      document.getElementById('statusLayer').textContent = selLayer ? selLayer.name : '—';
+    }
+
+    let pDrag = { active: false, lastX: 0, lastY: 0 };
+    previewCanvas.addEventListener('pointerdown', e => {
+      previewCanvas.setPointerCapture(e.pointerId);
+      if (state.dragMode !== 'pan' && getLayerAnim(state.selectedLayerId)?.frames[state.selectedKfIndex]) {
+        pushHistory();
+      }
+      pDrag = { active: true, lastX: e.clientX, lastY: e.clientY };
+    });
+    previewCanvas.addEventListener('pointermove', e => {
+      if (!pDrag.active) return;
+      const dx = e.clientX - pDrag.lastX;
+      const dy = e.clientY - pDrag.lastY;
+      pDrag.lastX = e.clientX; pDrag.lastY = e.clientY;
+      if (state.dragMode === 'pan') {
+        state.camX += dx; state.camY += dy; renderPreview(); return;
+      }
+      const kf = getLayerAnim(state.selectedLayerId)?.frames[state.selectedKfIndex];
+      if (!kf) return;
+      if (state.dragMode === 'pos') {
+        kf.xPosition += dx / state.camZoom;
+        kf.yPosition += dy / state.camZoom;
+      } else if (state.dragMode === 'pivot') {
+        kf.xPivot -= dx / state.camZoom;
+        kf.yPivot -= dy / state.camZoom;
+      }
+      syncInspector(); renderPreview();
+    });
+    previewCanvas.addEventListener('pointerup', () => { pDrag.active = false; });
+
+    // =========================================================================
+    // RENDER: TIMELINE & LAYERS
+    // =========================================================================
+    function renderTimeline() {
+      const anim = getActiveAnim();
+      if (!anim) return;
+      const totalFrames = Math.max(computeAnimFrameNum(anim), 30);
+      const pxPerFrame = state.tlZoom;
+
+      document.getElementById('layerCountBadge').textContent = state.content.layers.length;
+      document.getElementById('timelineContent').style.width = `${(totalFrames + 4) * pxPerFrame}px`;
+
+      const ruler = document.getElementById('frameRuler');
+      ruler.innerHTML = '';
+      for (let i = 0; i <= totalFrames; i++) {
+        const tick = document.createElement('div');
+        tick.style.width = `${pxPerFrame}px`;
+        tick.className = 'shrink-0 border-l border-slate-700/80 h-3 flex items-start pl-0.5 text-[9px] font-mono text-slate-400';
+        if (i % 5 === 0) {
+          tick.classList.add('h-5', 'border-slate-500', 'text-slate-200');
+          tick.textContent = i;
+        }
+        ruler.appendChild(tick);
+      }
+
+      const headersEl = document.getElementById('layerHeadersList');
+      const tracksEl = document.getElementById('tracksList');
+      headersEl.innerHTML = '';
+      tracksEl.innerHTML = '';
+
+      state.content.layers.forEach((layer, idx) => {
+        const la = getLayerAnim(layer.id);
+        const isSel = layer.id === state.selectedLayerId;
+
+        const hRow = document.createElement('div');
+        hRow.className = `h-11 px-1.5 flex items-center gap-1 cursor-pointer transition ${isSel ? 'bg-indigo-600/25 border-l-2 border-indigo-400' : 'hover:bg-surface-700/50'}`;
+        hRow.onclick = () => {
+          state.selectedLayerId = layer.id;
+          state.selectedKfIndex = Math.min(state.selectedKfIndex, Math.max(0, la.frames.length - 1));
+          syncAllUI();
+        };
+
+        const btnVis = document.createElement('button');
+        btnVis.className = `w-7 h-7 rounded-md flex items-center justify-center shrink-0 transition ${
+          la.visible ? 'text-sky-400 bg-sky-500/15 hover:bg-sky-500/25' : 'text-slate-500 bg-surface-900 hover:bg-surface-700'
+        }`;
+        btnVis.title = la.visible ? 'Hide / Ocultar' : 'Show / Mostrar';
+        btnVis.innerHTML = la.visible
+          ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>`
+          : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>`;
+        btnVis.onclick = e => {
+          e.stopPropagation();
+          pushHistory();
+          la.visible = !la.visible;
+          renderTimeline();
+          renderPreview();
+        };
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = `flex-1 text-[11px] font-medium truncate ${la.visible ? 'text-slate-200' : 'text-slate-500 line-through'}`;
+        nameSpan.textContent = layer.name;
+        nameSpan.ondblclick = e => {
+          e.stopPropagation();
+          const newName = prompt(t('promptLayerName'), layer.name);
+          if (newName && newName.trim()) { pushHistory(); layer.name = newName.trim(); renderTimeline(); renderPreview(); }
+        };
+
+        const btnUp = document.createElement('button');
+        btnUp.className = 'w-5 h-6 rounded bg-surface-700 text-slate-300 text-[10px] hover:bg-surface-600 disabled:opacity-30';
+        btnUp.textContent = '▲';
+        btnUp.disabled = idx === 0;
+        btnUp.onclick = e => {
+          e.stopPropagation();
+          pushHistory();
+          const tmp = state.content.layers[idx - 1];
+          state.content.layers[idx - 1] = layer;
+          state.content.layers[idx] = tmp;
+          renderTimeline(); renderPreview();
+        };
+
+        const btnDown = document.createElement('button');
+        btnDown.className = 'w-5 h-6 rounded bg-surface-700 text-slate-300 text-[10px] hover:bg-surface-600 disabled:opacity-30';
+        btnDown.textContent = '▼';
+        btnDown.disabled = idx === state.content.layers.length - 1;
+        btnDown.onclick = e => {
+          e.stopPropagation();
+          pushHistory();
+          const tmp = state.content.layers[idx + 1];
+          state.content.layers[idx + 1] = layer;
+          state.content.layers[idx] = tmp;
+          renderTimeline(); renderPreview();
+        };
+
+        hRow.append(btnVis, nameSpan, btnUp, btnDown);
+        headersEl.appendChild(hRow);
+
+        const tRow = document.createElement('div');
+        tRow.className = `h-11 relative flex items-center ${isSel ? 'bg-indigo-950/20' : ''} ${la.visible ? '' : 'opacity-40'}`;
+        tRow.style.backgroundImage = `linear-gradient(to right, rgba(71,85,105,0.2) 1px, transparent 1px)`;
+        tRow.style.backgroundSize = `${pxPerFrame}px 100%`;
+
+        let accFrames = 0;
+        la.frames.forEach((kf, kfIdx) => {
+          const d = Math.max(1, kf.delay);
+          const block = document.createElement('div');
+          const activeKf = isSel && kfIdx === state.selectedKfIndex;
+          block.style.left = `${accFrames * pxPerFrame}px`;
+          block.style.width = `${Math.max(14, d * pxPerFrame - 2)}px`;
+          block.className = `absolute top-1.5 bottom-1.5 rounded-md border flex items-center justify-between px-1.5 cursor-pointer transition overflow-hidden ${
+            activeKf
+              ? 'bg-indigo-600 border-amber-300 text-white shadow-md z-10'
+              : 'bg-surface-700 border-slate-500/70 text-slate-200 hover:bg-surface-600'
+          }`;
+
+          const dot = document.createElement('span');
+          dot.className = `w-2 h-2 rounded-full shrink-0 ${kf.interpolated ? 'bg-emerald-400' : 'bg-amber-400'}`;
+          const lbl = document.createElement('span');
+          lbl.className = 'text-[10px] font-mono ml-1 truncate';
+          lbl.textContent = `${d}f`;
+          block.append(dot, lbl);
+
+          block.onclick = () => {
+            state.selectedLayerId = layer.id;
+            state.selectedKfIndex = kfIdx;
+            state.currentFrame = getKeyframeStartTime(la, kfIdx);
+            syncAllUI();
+          };
+          tRow.appendChild(block);
+          accFrames += d;
+        });
+
+        tracksEl.appendChild(tRow);
+      });
+
+      updatePlayhead();
+    }
+
+    function updatePlayhead() {
+      document.getElementById('playhead').style.left = `${state.currentFrame * state.tlZoom}px`;
+    }
+
+    const rulerEl = document.getElementById('frameRuler');
+    let rScrub = false;
+    function scrubFromEvent(e) {
+      const rect = rulerEl.getBoundingClientRect();
+      const x = Math.max(0, e.clientX - rect.left);
+      const frame = Math.floor(x / state.tlZoom);
+      const anim = getActiveAnim();
+      state.currentFrame = anim ? Math.min(Math.max(0, frame), anim.frameNum) : 0;
+      updatePlayhead();
+      renderPreview();
+    }
+    rulerEl.addEventListener('pointerdown', e => { rScrub = true; rulerEl.setPointerCapture(e.pointerId); scrubFromEvent(e); });
+    rulerEl.addEventListener('pointermove', e => { if (rScrub) scrubFromEvent(e); });
+    rulerEl.addEventListener('pointerup', () => { rScrub = false; });
+
+    // =========================================================================
+    // COLLAPSIBLE & DRAGGABLE PANELS (Inspector + Timeline)
+    // =========================================================================
+    const inspPanel = document.getElementById('inspectorPanel');
+    const inspBody = document.getElementById('inspectorBody');
+    const tlSection = document.getElementById('timelineSection');
+    const tlBody = document.getElementById('timelineBody');
+
+    function setInspectorCollapsed(collapsed) {
+      state.inspCollapsed = collapsed;
+      inspBody.classList.toggle('hidden', collapsed);
+      document.getElementById('btnToggleInspector').textContent = collapsed ? t('show') : t('hide');
+      if (window.innerWidth < 1024) {
+        inspPanel.style.height = collapsed ? '42px' : `${state.inspHeight}px`;
+      } else {
+        inspPanel.style.height = 'auto';
+      }
+      setTimeout(resizePreviewCanvas, 20);
+    }
+
+    function setTimelineCollapsed(collapsed) {
+      state.tlCollapsed = collapsed;
+      const showPill = document.getElementById('btnShowTimelinePill');
+      if (collapsed) {
+        tlSection.classList.add('hidden');
+        showPill.classList.remove('hidden');
+      } else {
+        tlSection.classList.remove('hidden');
+        tlBody.classList.remove('hidden');
+        tlSection.style.height = `${state.tlHeight}px`;
+        document.getElementById('btnToggleTimeline').textContent = '▼';
+        showPill.classList.add('hidden');
+      }
+      setTimeout(resizePreviewCanvas, 20);
+    }
+
+    document.getElementById('btnToggleInspector').onclick = () => setInspectorCollapsed(!state.inspCollapsed);
+    document.getElementById('btnToggleTimeline').onclick = () => setTimelineCollapsed(true);
+    document.getElementById('btnShowTimelinePill').onclick = () => setTimelineCollapsed(false);
+
+    // Drag-to-resize Inspector (Reparado e inicializado correctamente)
+    const inspHandle = document.getElementById('inspectorResizeHandle');
+    let iResize = { active: false, startY: 0, startH: 0 };
+    inspHandle.addEventListener('pointerdown', e => {
+      inspHandle.setPointerCapture(e.pointerId);
+      iResize = { active: true, startY: e.clientY, startH: inspPanel.getBoundingClientRect().height };
+    });
+    inspHandle.addEventListener('pointermove', e => {
+      if (!iResize.active) return;
+      const dy = iResize.startY - e.clientY;
+      const newH = Math.max(48, Math.min(window.innerHeight * 0.55, iResize.startH + dy));
+      state.inspHeight = newH;
+      inspPanel.style.height = `${newH}px`;
+      if (newH <= 56 && !state.inspCollapsed) {
+        inspBody.classList.add('hidden');
+        state.inspCollapsed = true;
+        document.getElementById('btnToggleInspector').textContent = t('show');
+      } else if (newH > 56 && state.inspCollapsed) {
+        inspBody.classList.remove('hidden');
+        state.inspCollapsed = false;
+        document.getElementById('btnToggleInspector').textContent = t('hide');
+      }
+      resizePreviewCanvas();
+    });
+    inspHandle.addEventListener('pointerup', () => { iResize.active = false; });
+
+    // Drag-to-resize Timeline
+    const tlHandle = document.getElementById('timelineResizeHandle');
+    let tResize = { active: false, startY: 0, startH: 0 };
+    tlHandle.addEventListener('pointerdown', e => {
+      tlHandle.setPointerCapture(e.pointerId);
+      tResize = { active: true, startY: e.clientY, startH: tlSection.getBoundingClientRect().height };
+    });
+    tlHandle.addEventListener('pointermove', e => {
+      if (!tResize.active) return;
+      const dy = tResize.startY - e.clientY;
+      const newH = Math.max(54, Math.min(window.innerHeight * 0.65, tResize.startH + dy));
+      state.tlHeight = newH;
+      tlSection.style.height = `${newH}px`;
+      if (newH <= 64 && !state.tlCollapsed) {
+        tlBody.classList.add('hidden');
+        state.tlCollapsed = true;
+        document.getElementById('btnToggleTimeline').textContent = '▲';
+      } else if (newH > 64 && state.tlCollapsed) {
+        tlBody.classList.remove('hidden');
+        state.tlCollapsed = false;
+        document.getElementById('btnToggleTimeline').textContent = '▼';
+      }
+      resizePreviewCanvas();
+    });
+    tlHandle.addEventListener('pointerup', () => { tResize.active = false; });
+
+    // =========================================================================
+    // RENDER: INSPECTOR & ANIMATIONS BAR
+    // =========================================================================
+    function syncAnimBar() {
+      const sel = document.getElementById('animSelect');
+      sel.innerHTML = '';
+      state.animations.forEach((a, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `${a.name} (${a.frameNum}f)`;
+        if (i === state.activeAnimIdx) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      const anim = getActiveAnim();
+      document.getElementById('chkLoop').checked = !!anim?.loop;
+      document.getElementById('defaultAnimBadge').textContent = state.defaultAnimation || '—';
+      document.getElementById('projectFileName').textContent = state.fileName;
+      document.getElementById('inpFps').value = state.info.Fps;
+    }
+
+    function syncInspector() {
+      const la = getLayerAnim(state.selectedLayerId);
+      const kf = la?.frames[state.selectedKfIndex];
+      const noState = document.getElementById('noKeyframeState');
+      const fields = document.getElementById('keyframeFields');
+
+      if (!kf) {
+        noState.classList.remove('hidden');
+        fields.classList.add('hidden');
+        return;
+      }
+      noState.classList.add('hidden');
+      fields.classList.remove('hidden');
+
+      document.getElementById('inspCropLabel').textContent = `X:${Math.round(kf.xCrop)} Y:${Math.round(kf.yCrop)} W:${Math.round(kf.width)} H:${Math.round(kf.height)}`;
+      document.getElementById('inpDelay').value = kf.delay;
+      document.getElementById('inpInterpolated').checked = kf.interpolated;
+      document.getElementById('inpKfVisible').checked = kf.visible;
+      document.getElementById('inpPosX').value = Math.round(kf.xPosition);
+      document.getElementById('inpPosY').value = Math.round(kf.yPosition);
+      document.getElementById('inpPivX').value = Math.round(kf.xPivot);
+      document.getElementById('inpPivY').value = Math.round(kf.yPivot);
+      document.getElementById('inpScaleX').value = Math.round(kf.xScale);
+      document.getElementById('inpScaleY').value = Math.round(kf.yScale);
+      document.getElementById('inpRotation').value = Math.round(kf.rotation);
+      document.getElementById('rngRotation').value = Math.round(kf.rotation);
+      document.getElementById('lblRotation').textContent = `${Math.round(kf.rotation)}°`;
+      document.getElementById('rngAlpha').value = kf.alphaTint;
+      document.getElementById('lblAlpha').textContent = kf.alphaTint;
+    }
+
+    function syncAllUI() {
+      syncAnimBar();
+      syncInspector();
+      renderTimeline();
+      renderPreview();
+    }
+
+    function bindKfInput(id, prop, isInt = false) {
+      const el = document.getElementById(id);
+      el.addEventListener('pointerdown', () => {
+        if (getLayerAnim(state.selectedLayerId)?.frames[state.selectedKfIndex]) pushHistory();
+      });
+      el.addEventListener('input', e => {
+        const kf = getLayerAnim(state.selectedLayerId)?.frames[state.selectedKfIndex];
+        if (!kf) return;
+        const val = isInt ? parseInt(e.target.value || '0', 10) : parseFloat(e.target.value || '0');
+        kf[prop] = prop === 'delay' ? Math.max(1, val) : val;
+        if (prop === 'rotation') {
+          document.getElementById('lblRotation').textContent = `${Math.round(val)}°`;
+          document.getElementById('inpRotation').value = Math.round(val);
+          document.getElementById('rngRotation').value = Math.round(val);
+        }
+        if (prop === 'alphaTint') {
+          document.getElementById('lblAlpha').textContent = val;
+        }
+        renderTimeline();
+        renderPreview();
+      });
+    }
+    bindKfInput('inpDelay', 'delay', true);
+    bindKfInput('inpPosX', 'xPosition');
+    bindKfInput('inpPosY', 'yPosition');
+    bindKfInput('inpPivX', 'xPivot');
+    bindKfInput('inpPivY', 'yPivot');
+    bindKfInput('inpScaleX', 'xScale');
+    bindKfInput('inpScaleY', 'yScale');
+    bindKfInput('inpRotation', 'rotation');
+    bindKfInput('rngRotation', 'rotation');
+    bindKfInput('rngAlpha', 'alphaTint', true);
+
+    document.getElementById('inpInterpolated').addEventListener('change', e => {
+      const kf = getLayerAnim(state.selectedLayerId)?.frames[state.selectedKfIndex];
+      if (!kf) return;
+      pushHistory();
+      kf.interpolated = e.target.checked;
+      renderTimeline(); renderPreview();
+    });
+    document.getElementById('inpKfVisible').addEventListener('change', e => {
+      const kf = getLayerAnim(state.selectedLayerId)?.frames[state.selectedKfIndex];
+      if (!kf) return;
+      pushHistory();
+      kf.visible = e.target.checked;
+      renderPreview();
+    });
+
+    // =========================================================================
+    // SPRITESHEET CROP, PIVOT PICKER & AUTO-SELECT
+    // =========================================================================
+    const cropCanvas = document.getElementById('cropCanvas');
+    const cropCtx = cropCanvas.getContext('2d');
+
+    function openCropModal() {
+      const kf = getLayerAnim(state.selectedLayerId)?.frames[state.selectedKfIndex];
+      if (!kf) { showToast(t('toastSelectKf')); return; }
+      if (!state.content.spritesheets.some(s => s.img)) {
+        showToast(t('toastNoSheet'));
+        return;
+      }
+      const layer = state.content.layers.find(l => l.id === state.selectedLayerId);
+      state.cropSheetId = layer?.spritesheetId ?? (state.content.spritesheets[0]?.id ?? 0);
+      state.cropRect = {
+        x: Math.round(kf.xCrop), y: Math.round(kf.yCrop),
+        w: Math.max(1, Math.round(kf.width || 32)), h: Math.max(1, Math.round(kf.height || 32)),
+        px: Math.round(kf.xPivot), py: Math.round(kf.yPivot)
+      };
+
+      const sel = document.getElementById('cropSheetSelect');
+      sel.innerHTML = '';
+      state.content.spritesheets.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.path;
+        if (s.id === state.cropSheetId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      document.getElementById('modalCrop').classList.remove('hidden');
+      syncCropInputs();
+      resizeCropCanvas();
+    }
+
+    function resizeCropCanvas() {
+      const wrap = document.getElementById('cropCanvasWrap');
+      const rect = wrap.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      cropCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      cropCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      cropCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderCropCanvas();
+    }
+
+    function syncCropInputs() {
+      document.getElementById('cX').value = Math.round(state.cropRect.x);
+      document.getElementById('cY').value = Math.round(state.cropRect.y);
+      document.getElementById('cW').value = Math.round(state.cropRect.w);
+      document.getElementById('cH').value = Math.round(state.cropRect.h);
+      document.getElementById('cPX').value = Math.round(state.cropRect.px);
+      document.getElementById('cPY').value = Math.round(state.cropRect.py);
+      document.getElementById('cropZoomLabel').textContent = `${Math.round(state.cropZoom * 100)}%`;
+    }
+
+    function renderCropCanvas() {
+      const sheet = state.content.spritesheets.find(s => s.id === state.cropSheetId) || state.content.spritesheets[0];
+      const w = cropCanvas.clientWidth;
+      const h = cropCanvas.clientHeight;
+      cropCtx.clearRect(0, 0, w, h);
+      if (!sheet || !sheet.img) return;
+
+      const z = state.cropZoom;
+      const ox = Math.floor(w / 2 - (sheet.img.width * z) / 2 + state.cropCamX);
+      const oy = Math.floor(h / 2 - (sheet.img.height * z) / 2 + state.cropCamY);
+
+      cropCtx.imageSmoothingEnabled = false;
+      cropCtx.drawImage(sheet.img, ox, oy, sheet.img.width * z, sheet.img.height * z);
+
+      cropCtx.strokeStyle = 'rgba(148,163,184,0.6)';
+      cropCtx.strokeRect(ox, oy, sheet.img.width * z, sheet.img.height * z);
+
+      const r = state.cropRect;
+      cropCtx.fillStyle = 'rgba(99, 102, 241, 0.2)';
+      cropCtx.fillRect(ox + r.x * z, oy + r.y * z, r.w * z, r.h * z);
+      cropCtx.strokeStyle = '#818cf8';
+      cropCtx.lineWidth = 2;
+      cropCtx.strokeRect(ox + r.x * z, oy + r.y * z, r.w * z, r.h * z);
+
+      const px = ox + (r.x + r.px) * z;
+      const py = oy + (r.y + r.py) * z;
+      cropCtx.strokeStyle = '#fbbf24';
+      cropCtx.lineWidth = 2;
+      cropCtx.beginPath();
+      cropCtx.moveTo(px - 8, py); cropCtx.lineTo(px + 8, py);
+      cropCtx.moveTo(px, py - 8); cropCtx.lineTo(px, py + 8);
+      cropCtx.stroke();
+    }
+
+    document.getElementById('btnAutoSelect').onclick = () => {
+      const sheet = state.content.spritesheets.find(s => s.id === state.cropSheetId) || state.content.spritesheets[0];
+      if (!sheet || !sheet.img) { showToast(t('toastNoSheet')); return; }
+
+      const img = sheet.img;
+      const off = document.createElement('canvas');
+      off.width = img.width;
+      off.height = img.height;
+      const octx = off.getContext('2d');
+      octx.drawImage(img, 0, 0);
+
+      const sx = Math.max(0, Math.min(img.width - 1, Math.round(state.cropRect.x)));
+      const sy = Math.max(0, Math.min(img.height - 1, Math.round(state.cropRect.y)));
+      const sw = Math.max(1, Math.min(img.width - sx, Math.round(state.cropRect.w)));
+      const sh = Math.max(1, Math.min(img.height - sy, Math.round(state.cropRect.h)));
+
+      let data;
+      try {
+        data = octx.getImageData(sx, sy, sw, sh).data;
+      } catch (err) {
+        showToast(err.message);
+        return;
+      }
+
+      let minX = sw, minY = sh, maxX = -1, maxY = -1;
+      for (let y = 0; y < sh; y++) {
+        for (let x = 0; x < sw; x++) {
+          const alpha = data[(y * sw + x) * 4 + 3];
+          if (alpha > 10) {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (maxX === -1 || maxY === -1) {
+        showToast(t('toastAutoEmpty'));
+        return;
+      }
+
+      state.cropRect.x = sx + minX;
+      state.cropRect.y = sy + minY;
+      state.cropRect.w = maxX - minX + 1;
+      state.cropRect.h = maxY - minY + 1;
+      state.cropRect.px = Math.round(state.cropRect.w / 2);
+      state.cropRect.py = state.cropRect.h;
+
+      syncCropInputs();
+      renderCropCanvas();
+      showToast(`${t('toastAutoOk')}: ${state.cropRect.w}x${state.cropRect.h}`);
+    };
+
+    let cDrag = { active: false, startX: 0, startY: 0, lastX: 0, lastY: 0 };
+    function getSheetCoords(e) {
+      const sheet = state.content.spritesheets.find(s => s.id === state.cropSheetId) || state.content.spritesheets[0];
+      if (!sheet?.img) return { x: 0, y: 0 };
+      const rect = cropCanvas.getBoundingClientRect();
+      const z = state.cropZoom;
+      const ox = Math.floor(cropCanvas.clientWidth / 2 - (sheet.img.width * z) / 2 + state.cropCamX);
+      const oy = Math.floor(cropCanvas.clientHeight / 2 - (sheet.img.height * z) / 2 + state.cropCamY);
+      return {
+        x: Math.round((e.clientX - rect.left - ox) / z),
+        y: Math.round((e.clientY - rect.top - oy) / z)
+      };
+    }
+
+    cropCanvas.addEventListener('pointerdown', e => {
+      cropCanvas.setPointerCapture(e.pointerId);
+      const pt = getSheetCoords(e);
+      cDrag = { active: true, startX: pt.x, startY: pt.y, lastX: e.clientX, lastY: e.clientY };
+      if (state.cropMode === 'pivot') {
+        state.cropRect.px = pt.x - state.cropRect.x;
+        state.cropRect.py = pt.y - state.cropRect.y;
+        syncCropInputs(); renderCropCanvas();
+      }
+    });
+    cropCanvas.addEventListener('pointermove', e => {
+      if (!cDrag.active) return;
+      if (state.cropMode === 'pan') {
+        state.cropCamX += e.clientX - cDrag.lastX;
+        state.cropCamY += e.clientY - cDrag.lastY;
+        cDrag.lastX = e.clientX; cDrag.lastY = e.clientY;
+        renderCropCanvas();
+      } else if (state.cropMode === 'select') {
+        const pt = getSheetCoords(e);
+        state.cropRect.x = Math.min(cDrag.startX, pt.x);
+        state.cropRect.y = Math.min(cDrag.startY, pt.y);
+        state.cropRect.w = Math.max(1, Math.abs(pt.x - cDrag.startX));
+        state.cropRect.h = Math.max(1, Math.abs(pt.y - cDrag.startY));
+        syncCropInputs(); renderCropCanvas();
+      } else if (state.cropMode === 'pivot') {
+        const pt = getSheetCoords(e);
+        state.cropRect.px = pt.x - state.cropRect.x;
+        state.cropRect.py = pt.y - state.cropRect.y;
+        syncCropInputs(); renderCropCanvas();
+      }
+    });
+    cropCanvas.addEventListener('pointerup', () => { cDrag.active = false; });
+
+    function setCropMode(m) {
+      state.cropMode = m;
+      document.getElementById('btnCropModeSelect').className = m === 'select' ? 'px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold' : 'px-2.5 py-1.5 rounded-lg bg-surface-700 text-slate-300 font-semibold border border-slate-600';
+      document.getElementById('btnCropModePivot').className = m === 'pivot' ? 'px-2.5 py-1.5 rounded-lg bg-amber-600 text-white font-semibold' : 'px-2.5 py-1.5 rounded-lg bg-surface-700 text-amber-300 font-semibold border border-amber-500/40';
+      document.getElementById('btnCropModePan').className = m === 'pan' ? 'px-2.5 py-1.5 rounded-lg bg-sky-600 text-white font-semibold' : 'px-2.5 py-1.5 rounded-lg bg-surface-700 text-slate-300 font-semibold border border-slate-600';
+    }
+    document.getElementById('btnCropModeSelect').onclick = () => setCropMode('select');
+    document.getElementById('btnCropModePivot').onclick = () => setCropMode('pivot');
+    document.getElementById('btnCropModePan').onclick = () => setCropMode('pan');
+
+    document.getElementById('btnCropZoomIn').onclick = () => { state.cropZoom = Math.min(12, state.cropZoom + 1); syncCropInputs(); renderCropCanvas(); };
+    document.getElementById('btnCropZoomOut').onclick = () => { state.cropZoom = Math.max(0.5, state.cropZoom - 1); syncCropInputs(); renderCropCanvas(); };
+    document.getElementById('cropSheetSelect').onchange = e => { state.cropSheetId = parseInt(e.target.value, 10); renderCropCanvas(); };
+
+    ['cX', 'cY', 'cW', 'cH', 'cPX', 'cPY'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        state.cropRect.x = parseInt(document.getElementById('cX').value || '0', 10);
+        state.cropRect.y = parseInt(document.getElementById('cY').value || '0', 10);
+        state.cropRect.w = Math.max(1, parseInt(document.getElementById('cW').value || '1', 10));
+        state.cropRect.h = Math.max(1, parseInt(document.getElementById('cH').value || '1', 10));
+        state.cropRect.px = parseInt(document.getElementById('cPX').value || '0', 10);
+        state.cropRect.py = parseInt(document.getElementById('cPY').value || '0', 10);
+        renderCropCanvas();
+      });
+    });
+
+    // Apply Crop (Reparado para completar la función)
+    document.getElementById('btnApplyCrop').onclick = () => {
+      const kf = getLayerAnim(state.selectedLayerId)?.frames[state.selectedKfIndex];
+      const layer = state.content.layers.find(l => l.id === state.selectedLayerId);
+      pushHistory();
+      if (kf) {
+        kf.xCrop = state.cropRect.x;
+        kf.yCrop = state.cropRect.y;
+        kf.width = state.cropRect.w;
+        kf.height = state.cropRect.h;
+        kf.xPivot = state.cropRect.px;
+        kf.yPivot = state.cropRect.py;
+      }
+      if (layer) {
+        layer.spritesheetId = state.cropSheetId;
+      }
+      document.getElementById('modalCrop').classList.add('hidden');
+      syncInspector();
+      renderPreview();
+      showToast(t('toastCropApplied'));
+    };
+
+    // =========================================================================
+    // HEADER, UNDO/REDO, CLEAR & FILE I/O (100% OFFLINE & WEBVIEW/APP COMPATIBLE)
+    // =========================================================================
+    document.getElementById('btnUndo').onclick = undo;
+    document.getElementById('btnRedo').onclick = redo;
+    document.getElementById('btnClearAll').onclick = () => document.getElementById('modalConfirmClear').classList.remove('hidden');
+    document.getElementById('btnConfirmClearAll').onclick = () => {
+      pushHistory();
+      initEmptyProject();
+      document.getElementById('modalConfirmClear').classList.add('hidden');
+      showToast(t('toastCleared'));
+    };
+
+    window.addEventListener('keydown', e => {
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        e.preventDefault(); undo();
+      } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
+        e.preventDefault(); redo();
+      }
+    });
+
+    document.getElementById('btnLangToggle').onclick = () => {
+      currentLang = currentLang === 'es' ? 'en' : 'es';
+      applyTranslations();
+    };
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.onclick = () => document.getElementById(btn.dataset.close).classList.add('hidden');
+    });
+
+    document.getElementById('btnOpenCropModal').onclick = openCropModal;
+    document.getElementById('btnImportMenu').onclick = () => document.getElementById('modalImport').classList.remove('hidden');
+    document.getElementById('btnTriggerSheetImport').onclick = () => { document.getElementById('modalImport').classList.add('hidden'); document.getElementById('inputSheetFile').click(); };
+    document.getElementById('btnTriggerAnm2Import').onclick = () => { document.getElementById('modalImport').classList.add('hidden'); document.getElementById('inputAnm2File').click(); };
+
+    document.getElementById('inputAnm2File').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => parseAnm2Xml(ev.target.result, file.name);
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('inputSheetFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const newId = state.content.spritesheets.length ? Math.max(...state.content.spritesheets.map(s => s.id)) + 1 : 0;
+          state.content.spritesheets.push({ id: newId, path: `gfx/${file.name}`, img, dataUrl: ev.target.result });
+          const layer = state.content.layers.find(l => l.id === state.selectedLayerId);
+          if (layer) layer.spritesheetId = newId;
+          syncAllUI();
+          showToast(file.name);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btnViewXml').onclick = () => {
+      document.getElementById('xmlPreviewText').value = generateAnm2Xml();
+      document.getElementById('modalXml').classList.remove('hidden');
+    };
+    document.getElementById('btnCopyXml').onclick = async () => {
+      const text = document.getElementById('xmlPreviewText').value;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.getElementById('xmlPreviewText');
+          ta.select();
+          document.execCommand('copy');
+        }
+      } catch {
+        const ta = document.getElementById('xmlPreviewText');
+        ta.select();
+        document.execCommand('copy');
+      }
+      showToast(t('toastXmlCopied'));
+    };
+
+    // Exportación compatible con navegadores, WebView móvil, Android/iOS (Capacitor/Cordova)
+    document.getElementById('btnExportAnm2').onclick = async () => {
+      const xml = generateAnm2Xml();
+      const fileName = state.fileName.endsWith('.anm2') ? state.fileName : `${state.fileName}.anm2`;
+
+      // 1. Si hay un bridge nativo (ej. Android JavascriptInterface o WebView)
+      if (window.Android && typeof window.Android.saveFile === 'function') {
+        try {
+          window.Android.saveFile(fileName, xml);
+          showToast(t('toastExported'));
+          return;
+        } catch (err) {}
+      }
+
+      // 2. Web Share API con archivos (funciona muy bien en apps móviles / PWA / Android)
+      try {
+        const fileObj = new File([xml], fileName, { type: 'application/xml' });
+        if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+          await navigator.share({
+            files: [fileObj],
+            title: fileName
+          });
+          showToast(t('toastExported'));
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      // 3. Descarga estándar mediante Blob URL (fallback universal)
+      const blob = new Blob([xml], { type: 'application/xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 250);
+      showToast(t('toastExported'));
+    };
+
+    document.getElementById('btnToggleGrid').onclick = e => {
+      state.showGrid = !state.showGrid;
+      e.currentTarget.classList.toggle('opacity-40', !state.showGrid);
+      renderPreview();
+    };
+    document.getElementById('btnTogglePivot').onclick = e => {
+      state.showPivot = !state.showPivot;
+      e.currentTarget.classList.toggle('opacity-40', !state.showPivot);
+      renderPreview();
+    };
+
+    function setDragMode(m) {
+      state.dragMode = m;
+      document.getElementById('btnDragModePos').className = m === 'pos' ? 'px-2.5 py-1.5 bg-indigo-600 text-white font-medium' : 'px-2.5 py-1.5 text-slate-300 hover:bg-surface-700 font-medium';
+      document.getElementById('btnDragModePivot').className = m === 'pivot' ? 'px-2.5 py-1.5 bg-amber-600 text-white font-medium' : 'px-2.5 py-1.5 text-slate-300 hover:bg-surface-700 font-medium';
+      document.getElementById('btnDragModePan').className = m === 'pan' ? 'px-2.5 py-1.5 bg-sky-600 text-white font-medium' : 'px-2.5 py-1.5 text-slate-300 hover:bg-surface-700 font-medium';
+    }
+    document.getElementById('btnDragModePos').onclick = () => setDragMode('pos');
+    document.getElementById('btnDragModePivot').onclick = () => setDragMode('pivot');
+    document.getElementById('btnDragModePan').onclick = () => setDragMode('pan');
+
+    document.getElementById('btnCanvasZoomIn').onclick = () => { state.camZoom = Math.min(10, state.camZoom + 0.5); document.getElementById('canvasZoomLabel').textContent = `${Math.round(state.camZoom * 100)}%`; renderPreview(); };
+    document.getElementById('btnCanvasZoomOut').onclick = () => { state.camZoom = Math.max(0.5, state.camZoom - 0.5); document.getElementById('canvasZoomLabel').textContent = `${Math.round(state.camZoom * 100)}%`; renderPreview(); };
+    document.getElementById('btnCanvasResetView').onclick = () => { state.camX = 0; state.camY = 0; state.camZoom = 3; document.getElementById('canvasZoomLabel').textContent = '300%'; renderPreview(); };
+
+    // Animations CRUD
+    document.getElementById('animSelect').onchange = e => { state.activeAnimIdx = parseInt(e.target.value, 10); state.currentFrame = 0; state.selectedKfIndex = 0; syncAllUI(); };
+    document.getElementById('chkLoop').onchange = e => { const a = getActiveAnim(); if (a) { pushHistory(); a.loop = e.target.checked; } };
+    document.getElementById('btnSetDefaultAnim').onclick = () => {
+      const a = getActiveAnim();
+      if (!a) return;
+      pushHistory();
+      state.defaultAnimation = a.name;
+      syncAnimBar();
+    };
+    document.getElementById('btnNewAnim').onclick = () => {
+      const name = prompt(t('promptNewAnim'), `Anim${state.animations.length + 1}`);
+      if (!name || !name.trim()) return;
+      pushHistory();
+      const layerAnimations = {};
+      state.content.layers.forEach(l => { layerAnimations[l.id] = { visible: true, frames: [makeDefaultFrame()] }; });
+      state.animations.push({ name: name.trim(), frameNum: 1, loop: true, layerAnimations });
+      state.activeAnimIdx = state.animations.length - 1;
+      state.currentFrame = 0;
+      state.selectedKfIndex = 0;
+      syncAllUI();
+    };
+    document.getElementById('btnRenameAnim').onclick = () => {
+      const a = getActiveAnim();
+      if (!a) return;
+      const name = prompt(t('promptRenameAnim'), a.name);
+      if (!name || !name.trim()) return;
+      pushHistory();
+      if (state.defaultAnimation === a.name) state.defaultAnimation = name.trim();
+      a.name = name.trim();
+      syncAnimBar();
+    };
+    document.getElementById('btnDupAnim').onclick = () => {
+      const a = getActiveAnim();
+      if (!a) return;
+      pushHistory();
+      const copy = JSON.parse(JSON.stringify(a));
+      copy.name = `${a.name}_copy`;
+      state.animations.push(copy);
+      state.activeAnimIdx = state.animations.length - 1;
+      syncAllUI();
+    };
+    document.getElementById('btnDelAnim').onclick = () => {
+      if (state.animations.length <= 1) { showToast(t('toastNeedAnim')); return; }
+      pushHistory();
+      state.animations.splice(state.activeAnimIdx, 1);
+      state.activeAnimIdx = Math.max(0, state.activeAnimIdx - 1);
+      syncAllUI();
+    };
+
+    // Layer & Keyframe CRUD
+    document.getElementById('btnAddLayer').onclick = () => {
+      pushHistory();
+      const newId = state.content.layers.length ? Math.max(...state.content.layers.map(l => l.id)) + 1 : 0;
+      const sheetId = state.content.spritesheets[0]?.id ?? 0;
+      state.content.layers.push({ id: newId, name: `Layer ${newId}`, spritesheetId: sheetId });
+      state.animations.forEach(a => { a.layerAnimations[newId] = { visible: true, frames: [makeDefaultFrame()] }; });
+      state.selectedLayerId = newId;
+      state.selectedKfIndex = 0;
+      syncAllUI();
+    };
+
+    function addKeyframe() {
+      const la = getLayerAnim(state.selectedLayerId);
+      if (!la) return;
+      pushHistory();
+      const prev = la.frames[state.selectedKfIndex] || la.frames[la.frames.length - 1];
+      const kf = prev ? { ...prev } : makeDefaultFrame();
+      la.frames.push(kf);
+      state.selectedKfIndex = la.frames.length - 1;
+      syncAllUI();
+      showToast(t('toastKfAdded'));
+    }
+    document.getElementById('btnAddKeyframe').onclick = addKeyframe;
+    document.getElementById('btnAddKfFromInspector').onclick = addKeyframe;
+    document.getElementById('btnDupKeyframe').onclick = () => {
+      const la = getLayerAnim(state.selectedLayerId);
+      const kf = la?.frames[state.selectedKfIndex];
+      if (!kf) return;
+      pushHistory();
+      la.frames.splice(state.selectedKfIndex + 1, 0, { ...kf });
+      state.selectedKfIndex++;
+      syncAllUI();
+    };
+    document.getElementById('btnDelKeyframe').onclick = () => {
+      const la = getLayerAnim(state.selectedLayerId);
+      if (!la || !la.frames.length) return;
+      pushHistory();
+      la.frames.splice(state.selectedKfIndex, 1);
+      state.selectedKfIndex = Math.max(0, state.selectedKfIndex - 1);
+      syncAllUI();
+    };
+
+    document.getElementById('rngTlZoom').addEventListener('input', e => { state.tlZoom = parseInt(e.target.value, 10); renderTimeline(); });
+    document.getElementById('btnTlZoomIn').onclick = () => { state.tlZoom = Math.min(48, state.tlZoom + 4); document.getElementById('rngTlZoom').value = state.tlZoom; renderTimeline(); };
+    document.getElementById('btnTlZoomOut').onclick = () => { state.tlZoom = Math.max(12, state.tlZoom - 4); document.getElementById('rngTlZoom').value = state.tlZoom; renderTimeline(); };
+
+    document.getElementById('inpFps').addEventListener('input', e => { state.info.Fps = Math.max(1, parseInt(e.target.value || '30', 10)); });
+    document.getElementById('btnToStart').onclick = () => { state.currentFrame = 0; updatePlayhead(); renderPreview(); };
+    document.getElementById('btnToEnd').onclick = () => { const a = getActiveAnim(); state.currentFrame = a ? Math.max(0, a.frameNum - 1) : 0; updatePlayhead(); renderPreview(); };
+    document.getElementById('btnPlayPause').onclick = () => {
+      state.isPlaying = !state.isPlaying;
+      document.getElementById('iconPlay').classList.toggle('hidden', state.isPlaying);
+      document.getElementById('iconPause').classList.toggle('hidden', !state.isPlaying);
+      state.lastTick = performance.now();
+    };
+
+    // =========================================================================
+    // MAIN LOOP & INIT
+    // =========================================================================
+    function loop(now) {
+      if (state.isPlaying) {
+        const dt = (now - state.lastTick) / 1000;
+        state.lastTick = now;
+        const step = 1 / Math.max(1, state.info.Fps);
+        state.accumulator += dt;
+        const anim = getActiveAnim();
+        if (anim && state.accumulator >= step) {
+          const advance = Math.floor(state.accumulator / step);
+          state.accumulator -= advance * step;
+          state.currentFrame += advance;
+          if (state.currentFrame >= anim.frameNum) {
+            if (anim.loop) {
+              state.currentFrame = state.currentFrame % Math.max(1, anim.frameNum);
+            } else {
+              state.currentFrame = Math.max(0, anim.frameNum - 1);
+              state.isPlaying = false;
+              document.getElementById('iconPlay').classList.remove('hidden');
+              document.getElementById('iconPause').classList.add('hidden');
+            }
+          }
+          updatePlayhead();
+          renderPreview();
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1024) inspPanel.style.height = 'auto';
+      else if (!state.inspCollapsed) inspPanel.style.height = `${state.inspHeight}px`;
+      resizePreviewCanvas();
+      if (!document.getElementById('modalCrop').classList.contains('hidden')) resizeCropCanvas();
+    });
+
+    window.onload = () => {
+      applyTranslations();
+      initEmptyProject();
+      resizePreviewCanvas();
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>
