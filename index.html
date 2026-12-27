@@ -90,6 +90,7 @@
     .z-30 { z-index: 30; }
     .z-50 { z-index: 50; }
     .z-\[100\] { z-index: 100; }
+    .z-\[110\] { z-index: 110; }
 
     .w-full { width: 100%; }
     .w-screen { width: 100vw; }
@@ -108,6 +109,7 @@
     .w-16 { width: 4rem; }
     .w-40 { width: 10rem; }
     .max-w-sm { max-width: 24rem; }
+    .max-w-md { max-width: 28rem; }
     .max-w-3xl { max-width: 48rem; }
     .max-w-4xl { max-width: 56rem; }
     .max-w-\[140px\] { max-width: 140px; }
@@ -209,6 +211,7 @@
     .bg-black\/70 { background-color: rgba(0, 0, 0, 0.7); }
     .bg-black\/75 { background-color: rgba(0, 0, 0, 0.75); }
     .bg-black\/80 { background-color: rgba(0, 0, 0, 0.8); }
+    .bg-black\/85 { background-color: rgba(0, 0, 0, 0.85); }
     .bg-slate-500 { background-color: #64748b; }
     .bg-slate-600 { background-color: #475569; }
     .bg-slate-900\/95 { background-color: rgba(15, 23, 42, 0.95); }
@@ -347,6 +350,24 @@
     @media (min-width: 1280px) {
       .xl\:w-80 { width: 20rem; }
     }
+
+    /* Onboarding Visual Card */
+    .guide-art {
+      background: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.18), rgba(15, 17, 23, 0.95) 75%);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 0.75rem;
+      padding: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .guide-dot {
+      width: 8px; height: 8px; border-radius: 9999px;
+      background-color: #334155; transition: all 150ms ease;
+    }
+    .guide-dot.active {
+      width: 22px; background-color: #818cf8;
+    }
   </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
@@ -366,6 +387,11 @@
     </div>
 
     <div class="flex items-center gap-1.5 shrink-0">
+      <!-- Guide Button -->
+      <button id="btnOpenGuide" class="w-8 h-8 rounded-lg bg-surface-700 hover:bg-surface-600 active:scale-95 text-indigo-300 border border-indigo-500/40 flex items-center justify-center transition font-bold text-xs" data-i18n-title="tipGuide" title="Guía rápida">
+        ?
+      </button>
+
       <!-- Undo / Redo -->
       <button id="btnUndo" disabled class="w-8 h-8 rounded-lg bg-surface-700 hover:bg-surface-600 active:scale-95 disabled:opacity-35 disabled:pointer-events-none text-slate-200 border border-slate-600/60 flex items-center justify-center transition" data-i18n-title="tipUndo" title="Deshacer (Ctrl+Z)">
         <span class="text-sm leading-none">↶</span>
@@ -799,6 +825,38 @@
     </div>
   </div>
 
+  <!-- 5. ONBOARDING / VISUAL GUIDE MODAL (TOP OF EVERYTHING) -->
+  <div id="modalOnboarding" class="fixed inset-0 z-[110] hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-surface-800 rounded-2xl border border-indigo-500/50 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 bg-surface-900 border-b border-slate-700">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-indigo-600/25 border border-indigo-500/40 text-indigo-300 font-mono text-[11px] font-bold" id="guideStepBadge">1 / 5</span>
+          <h2 class="text-sm font-bold text-slate-100" id="guideTitle">Guía rápida</h2>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btnGuideSkip" class="px-2 py-1 rounded-lg text-[11px] text-slate-400 hover:text-slate-100 hover:bg-surface-700 transition" data-i18n="guideSkip">Saltar</button>
+          <button id="btnGuideClose" class="w-7 h-7 rounded-lg bg-surface-700 text-slate-300 hover:bg-surface-600" title="Cerrar">✕</button>
+        </div>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <div id="guideArtwork" class="guide-art"></div>
+
+        <div class="space-y-1.5 text-center">
+          <h3 id="guideHeading" class="text-base font-bold text-white"></h3>
+          <p id="guideDesc" class="text-xs text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <div id="guideDots" class="flex items-center justify-center gap-1.5 pt-1"></div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="btnGuidePrev" class="px-3.5 py-2 rounded-lg bg-surface-700 hover:bg-surface-600 text-slate-200 text-xs font-medium disabled:opacity-35 disabled:pointer-events-none" data-i18n="guidePrev">Anterior</button>
+          <button id="btnGuideNext" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow" data-i18n="guideNext">Siguiente</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-xl bg-slate-900/95 border border-slate-600 text-slate-100 text-xs font-medium shadow-xl pointer-events-none opacity-0 transition-opacity duration-200"></div>
 
@@ -815,6 +873,8 @@
         tipRenameAnim: 'Renombrar Animación',
         tipDupAnim: 'Duplicar Animación',
         tipDelAnim: 'Eliminar Animación',
+        tipDelLayer: 'Eliminar capa',
+        tipGuide: 'Guía rápida',
         lblLoop: 'Loop',
         lblDefault: 'Default',
         btnGrid: 'Grid',
@@ -871,6 +931,9 @@
         toastXmlCopied: 'XML copiado al portapapeles',
         toastExported: 'Archivo .anm2 descargado',
         toastNeedAnim: 'Debe existir al menos una animación.',
+        toastNeedLayer: 'Debe existir al menos una capa.',
+        toastAnimDeleted: 'Animación eliminada',
+        toastLayerDeleted: 'Capa eliminada',
         toastKfAdded: 'Keyframe agregado',
         toastSelectKf: 'Selecciona un keyframe primero.',
         promptLayerName: 'Nombre de la capa:',
@@ -886,7 +949,12 @@
         btnConfirmClear: 'Sí, eliminar todo',
         toastUndone: 'Deshecho',
         toastRedone: 'Rehecho',
-        toastCleared: 'Proyecto reiniciado'
+        toastCleared: 'Proyecto reiniciado',
+        guideTitle: 'Guía rápida',
+        guideSkip: 'Saltar',
+        guidePrev: 'Anterior',
+        guideNext: 'Siguiente',
+        guideStart: '¡Empezar!'
       },
       en: {
         btnImport: 'Import',
@@ -896,6 +964,8 @@
         tipRenameAnim: 'Rename Animation',
         tipDupAnim: 'Duplicate Animation',
         tipDelAnim: 'Delete Animation',
+        tipDelLayer: 'Delete layer',
+        tipGuide: 'Quick guide',
         lblLoop: 'Loop',
         lblDefault: 'Default',
         btnGrid: 'Grid',
@@ -952,6 +1022,9 @@
         toastXmlCopied: 'XML copied to clipboard',
         toastExported: '.anm2 file downloaded',
         toastNeedAnim: 'At least one animation is required.',
+        toastNeedLayer: 'At least one layer is required.',
+        toastAnimDeleted: 'Animation deleted',
+        toastLayerDeleted: 'Layer deleted',
         toastKfAdded: 'Keyframe added',
         toastSelectKf: 'Select a keyframe first.',
         promptLayerName: 'Layer name:',
@@ -967,12 +1040,175 @@
         btnConfirmClear: 'Yes, clear all',
         toastUndone: 'Undone',
         toastRedone: 'Redone',
-        toastCleared: 'Project reset'
+        toastCleared: 'Project reset',
+        guideTitle: 'Quick Guide',
+        guideSkip: 'Skip',
+        guidePrev: 'Previous',
+        guideNext: 'Next',
+        guideStart: 'Get Started!'
       }
     };
 
+    const onboardingSteps = {
+      es: [
+        {
+          heading: '1. Importa tu proyecto o Spritesheet',
+          desc: 'Usa Importar para cargar un PNG o un archivo .anm2 existente. Con Elegir Sprite recortas el frame y ajustas su pivote.',
+          svg: `<svg width="210" height="76" viewBox="0 0 210 76" fill="none">
+            <rect x="14" y="12" width="64" height="52" rx="8" fill="#1e222e" stroke="#f59e0b" stroke-width="2"/>
+            <circle cx="34" cy="30" r="6" fill="#fbbf24"/>
+            <path d="M20 56L40 38L54 50L64 42L72 56H20Z" fill="#6366f1" fill-opacity="0.65"/>
+            <path d="M94 38H126M116 28L126 38L116 48" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="138" y="14" width="58" height="48" rx="8" fill="#1e222e" stroke="#818cf8" stroke-width="2"/>
+            <path d="M152 34H182M152 45H174" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          heading: '2. Lienzo, pivote y transformación',
+          desc: 'Cambia entre Pos, Piv y Pan para mover el sprite o su pivote en el lienzo. Activa Grid o ajusta escala, rotación y opacidad en el inspector.',
+          svg: `<svg width="210" height="76" viewBox="0 0 210 76" fill="none">
+            <path d="M20 38H190M105 8V68" stroke="#475569" stroke-dasharray="4 4"/>
+            <rect x="77" y="16" width="56" height="44" rx="6" fill="#4f46e5" fill-opacity="0.28" stroke="#818cf8" stroke-width="2"/>
+            <circle cx="105" cy="54" r="5" fill="#fbbf24"/>
+            <path d="M96 54H114M105 45V63" stroke="#fbbf24" stroke-width="2"/>
+          </svg>`
+        },
+        {
+          heading: '3. Capas y keyframes en la línea de tiempo',
+          desc: 'Crea o reordena capas con + Capa, oculta/muestra con el ojo o elimina capas con el bote de basura. Añade keyframes y reproduce con Play.',
+          svg: `<svg width="210" height="76" viewBox="0 0 210 76" fill="none">
+            <rect x="14" y="14" width="182" height="16" rx="4" fill="#1e222e" stroke="#334155"/>
+            <rect x="64" y="17" width="38" height="10" rx="3" fill="#4f46e5" stroke="#fcd34d"/>
+            <rect x="112" y="17" width="54" height="10" rx="3" fill="#334155" stroke="#64748b"/>
+            <rect x="14" y="38" width="182" height="16" rx="4" fill="#1e222e" stroke="#334155"/>
+            <rect x="76" y="41" width="66" height="10" rx="3" fill="#059669" fill-opacity="0.7" stroke="#34d399"/>
+            <line x1="90" y1="8" x2="90" y2="68" stroke="#f43f5e" stroke-width="2.5"/>
+          </svg>`
+        },
+        {
+          heading: '4. Gestiona animaciones y la línea de tiempo',
+          desc: 'Crea, duplica, renombra o elimina animaciones desde la barra superior. Si ocultas la línea de tiempo con ▼, vuelve a abrirla con el botón ▲ Línea de tiempo.',
+          svg: `<svg width="210" height="76" viewBox="0 0 210 76" fill="none">
+            <rect x="16" y="14" width="110" height="22" rx="6" fill="#1e222e" stroke="#64748b"/>
+            <text x="28" y="29" fill="#e2e8f0" font-size="11" font-family="monospace">Idle / Run</text>
+            <rect x="134" y="14" width="60" height="22" rx="6" fill="#e11d48" fill-opacity="0.25" stroke="#fb7185"/>
+            <path d="M158 21H170M161 21V30H167V21" stroke="#fda4af" stroke-width="2" stroke-linecap="round"/>
+            <rect x="118" y="46" width="76" height="20" rx="10" fill="#4f46e5"/>
+            <text x="130" y="59" fill="#ffffff" font-size="10" font-weight="bold">▲ Timeline</text>
+          </svg>`
+        },
+        {
+          heading: '5. Deshacer y exportar .ANM2',
+          desc: 'Casi todo admite Deshacer (↶) y Rehacer (↷). Revisa el código con XML y descarga tu archivo listo para The Binding of Isaac: Repentance.',
+          svg: `<svg width="210" height="76" viewBox="0 0 210 76" fill="none">
+            <rect x="20" y="20" width="44" height="36" rx="8" fill="#1e222e" stroke="#64748b"/>
+            <path d="M35 38H49M35 38L41 32M35 38L41 44" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="122" y="16" width="68" height="44" rx="8" fill="#4f46e5"/>
+            <path d="M156 26V44M148 38L156 46L164 38" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`
+        }
+      ],
+      en: [
+        {
+          heading: '1. Import your project or Spritesheet',
+          desc: 'Use Import to load a PNG or an existing .anm2 file. Pick Sprite lets you crop the frame and adjust its pivot.',
+          svg: `<svg width="210" height="76" viewBox="0 0 210 76" fill="none">
+            <rect x="14" y="12" width="64" height="52" rx="8" fill="#1e222e" stroke="#f59e0b" stroke-width="2"/>
+            <circle cx="34" cy="30" r="6" fill="#fbbf24"/>
+            <path d="M20 56L40 38L54 50L64 42L72 56H20Z" fill="#6366f1" fill-opacity="0.65"/>
+            <path d="M94 38H126M116 28L126 38L116 48" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="138" y="14" width="58" height="48" rx="8" fill="#1e222e" stroke="#818cf8" stroke-width="2"/>
+            <path d="M152 34H182M152 45H174" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          heading: '2. Canvas, pivot & transforms',
+          desc: 'Switch between Pos, Piv, and Pan to drag the sprite or pivot. Toggle Grid or edit scale, rotation, and opacity in the inspector.',
+          svg: `<svg width="210" height="76" viewBox="0 0 210 76" fill="none">
+            <path d="M20 38H190M105 8V68" stroke="#475569" stroke-dasharray="4 4"/>
+            <rect x="77" y="16" width="56" height="44" rx="6" fill="#4f46e5" fill-opacity="0.28" stroke="#818cf8" stroke-width="2"/>
+            <circle cx="105" cy="54" r="5" fill="#fbbf24"/>
+            <path d="M96 54H114M105 45V63" stroke="#fbbf24" stroke-width="2"/>
+          </svg>`
+        },
+        {
+          heading: '3. Layers & keyframes on the timeline',
+          desc: 'Add or reorder layers with + Layer, toggle visibility, or delete layers with the trash icon. Add keyframes and hit Play.',
+          svg: `<svg width="210" height="76" viewBox="0 0 210 76" fill="none">
+            <rect x="14" y="14" width="182" height="16" rx="4" fill="#1e222e" stroke="#334155"/>
+            <rect x="64" y="17" width="38" height="10" rx="3" fill="#4f46e5" stroke="#fcd34d"/>
+            <rect x="112" y="17" width="54" height="10" rx="3" fill="#334155" stroke="#64748b"/>
+            <rect x="14" y="38" width="182" height="16" rx="4" fill="#1e222e" stroke="#334155"/>
+            <rect x="76" y="41" width="66" height="10" rx="3" fill="#059669" fill-opacity="0.7" stroke="#34d399"/>
+            <line x1="90" y1="8" x2="90" y2="68" stroke="#f43f5e" stroke-width="2.5"/>
+          </svg>`
+        },
+        {
+          heading: '4. Animations & timeline recovery',
+          desc: 'Create, duplicate, rename, or delete animations from the top bar. If you hide the timeline with ▼, reopen it with ▲ Timeline.',
+          svg: `<svg width="210" height="76" viewBox="0 0 210 76" fill="none">
+            <rect x="16" y="14" width="110" height="22" rx="6" fill="#1e222e" stroke="#64748b"/>
+            <text x="28" y="29" fill="#e2e8f0" font-size="11" font-family="monospace">Idle / Run</text>
+            <rect x="134" y="14" width="60" height="22" rx="6" fill="#e11d48" fill-opacity="0.25" stroke="#fb7185"/>
+            <path d="M158 21H170M161 21V30H167V21" stroke="#fda4af" stroke-width="2" stroke-linecap="round"/>
+            <rect x="118" y="46" width="76" height="20" rx="10" fill="#4f46e5"/>
+            <text x="130" y="59" fill="#ffffff" font-size="10" font-weight="bold">▲ Timeline</text>
+          </svg>`
+        },
+        {
+          heading: '5. Undo & export .ANM2',
+          desc: 'Most edits support Undo (↶) and Redo (↷). Inspect XML and export your file ready for The Binding of Isaac: Repentance.',
+          svg: `<svg width="210" height="76" viewBox="0 0 210 76" fill="none">
+            <rect x="20" y="20" width="44" height="36" rx="8" fill="#1e222e" stroke="#64748b"/>
+            <path d="M35 38H49M35 38L41 32M35 38L41 44" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="122" y="16" width="68" height="44" rx="8" fill="#4f46e5"/>
+            <path d="M156 26V44M148 38L156 46L164 38" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`
+        }
+      ]
+    };
+
     let currentLang = 'es';
+    let guideStep = 0;
+
     function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) || key; }
+
+    function renderOnboardingStep() {
+      const steps = onboardingSteps[currentLang] || onboardingSteps.es;
+      guideStep = Math.max(0, Math.min(steps.length - 1, guideStep));
+      const step = steps[guideStep];
+
+      document.getElementById('guideStepBadge').textContent = `${guideStep + 1} / ${steps.length}`;
+      document.getElementById('guideTitle').textContent = t('guideTitle');
+      document.getElementById('guideArtwork').innerHTML = step.svg;
+      document.getElementById('guideHeading').textContent = step.heading;
+      document.getElementById('guideDesc').textContent = step.desc;
+
+      const dotsEl = document.getElementById('guideDots');
+      dotsEl.innerHTML = '';
+      steps.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.className = `guide-dot ${idx === guideStep ? 'active' : ''}`;
+        dot.setAttribute('aria-label', `Step ${idx + 1}`);
+        dot.onclick = () => { guideStep = idx; renderOnboardingStep(); };
+        dotsEl.appendChild(dot);
+      });
+
+      const prevBtn = document.getElementById('btnGuidePrev');
+      const nextBtn = document.getElementById('btnGuideNext');
+      prevBtn.disabled = guideStep === 0;
+      nextBtn.textContent = guideStep === steps.length - 1 ? t('guideStart') : t('guideNext');
+    }
+
+    function openOnboarding(startAt = 0) {
+      guideStep = startAt;
+      renderOnboardingStep();
+      document.getElementById('modalOnboarding').classList.remove('hidden');
+    }
+
+    function closeOnboarding() {
+      document.getElementById('modalOnboarding').classList.add('hidden');
+    }
 
     function applyTranslations() {
       document.documentElement.lang = currentLang;
@@ -985,10 +1221,14 @@
       });
       const inspCollapsed = document.getElementById('inspectorBody').classList.contains('hidden');
       document.getElementById('btnToggleInspector').textContent = inspCollapsed ? t('show') : t('hide');
+      if (!document.getElementById('modalOnboarding').classList.contains('hidden')) {
+        renderOnboardingStep();
+      }
+      renderTimeline();
     }
 
     // =========================================================================
-    // DEFAULT FRAME FACTORY (Reparado para que sea 100% funcional)
+    // DEFAULT FRAME FACTORY
     // =========================================================================
     function makeDefaultFrame(overrides = {}) {
       return {
@@ -1513,6 +1753,32 @@ ${animsXml}
     // =========================================================================
     // RENDER: TIMELINE & LAYERS
     // =========================================================================
+    function deleteLayer(layerId) {
+      if (state.content.layers.length <= 1) {
+        showToast(t('toastNeedLayer'));
+        return;
+      }
+      const idx = state.content.layers.findIndex(l => l.id === layerId);
+      if (idx === -1) return;
+
+      pushHistory();
+      state.content.layers.splice(idx, 1);
+      state.animations.forEach(a => {
+        if (a.layerAnimations && Object.prototype.hasOwnProperty.call(a.layerAnimations, layerId)) {
+          delete a.layerAnimations[layerId];
+        }
+      });
+
+      if (state.selectedLayerId === layerId) {
+        const nextLayer = state.content.layers[Math.min(idx, state.content.layers.length - 1)];
+        state.selectedLayerId = nextLayer ? nextLayer.id : null;
+        state.selectedKfIndex = 0;
+      }
+
+      syncAllUI();
+      showToast(t('toastLayerDeleted'));
+    }
+
     function renderTimeline() {
       const anim = getActiveAnim();
       if (!anim) return;
@@ -1603,7 +1869,17 @@ ${animsXml}
           renderTimeline(); renderPreview();
         };
 
-        hRow.append(btnVis, nameSpan, btnUp, btnDown);
+        const btnDelLayer = document.createElement('button');
+        btnDelLayer.className = 'w-5 h-6 rounded bg-rose-600/20 text-rose-400 hover:bg-rose-600/35 border border-rose-500/30 flex items-center justify-center shrink-0 disabled:opacity-30';
+        btnDelLayer.title = t('tipDelLayer');
+        btnDelLayer.disabled = state.content.layers.length <= 1;
+        btnDelLayer.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
+        btnDelLayer.onclick = e => {
+          e.stopPropagation();
+          deleteLayer(layer.id);
+        };
+
+        hRow.append(btnVis, nameSpan, btnUp, btnDown, btnDelLayer);
         headersEl.appendChild(hRow);
 
         const tRow = document.createElement('div');
@@ -1695,7 +1971,7 @@ ${animsXml}
       } else {
         tlSection.classList.remove('hidden');
         tlBody.classList.remove('hidden');
-        tlSection.style.height = `${state.tlHeight}px`;
+        tlSection.style.height = `${Math.max(140, state.tlHeight)}px`;
         document.getElementById('btnToggleTimeline').textContent = '▼';
         showPill.classList.add('hidden');
       }
@@ -1706,7 +1982,7 @@ ${animsXml}
     document.getElementById('btnToggleTimeline').onclick = () => setTimelineCollapsed(true);
     document.getElementById('btnShowTimelinePill').onclick = () => setTimelineCollapsed(false);
 
-    // Drag-to-resize Inspector (Reparado e inicializado correctamente)
+    // Drag-to-resize Inspector
     const inspHandle = document.getElementById('inspectorResizeHandle');
     let iResize = { active: false, startY: 0, startH: 0 };
     inspHandle.addEventListener('pointerdown', e => {
@@ -1746,13 +2022,9 @@ ${animsXml}
       state.tlHeight = newH;
       tlSection.style.height = `${newH}px`;
       if (newH <= 64 && !state.tlCollapsed) {
-        tlBody.classList.add('hidden');
-        state.tlCollapsed = true;
-        document.getElementById('btnToggleTimeline').textContent = '▲';
+        setTimelineCollapsed(true);
       } else if (newH > 64 && state.tlCollapsed) {
-        tlBody.classList.remove('hidden');
-        state.tlCollapsed = false;
-        document.getElementById('btnToggleTimeline').textContent = '▼';
+        setTimelineCollapsed(false);
       }
       resizePreviewCanvas();
     });
@@ -1776,6 +2048,7 @@ ${animsXml}
       document.getElementById('defaultAnimBadge').textContent = state.defaultAnimation || '—';
       document.getElementById('projectFileName').textContent = state.fileName;
       document.getElementById('inpFps').value = state.info.Fps;
+      document.getElementById('btnDelAnim').disabled = state.animations.length <= 1;
     }
 
     function syncInspector() {
@@ -2081,7 +2354,6 @@ ${animsXml}
       });
     });
 
-    // Apply Crop (Reparado para completar la función)
     document.getElementById('btnApplyCrop').onclick = () => {
       const kf = getLayerAnim(state.selectedLayerId)?.frames[state.selectedKfIndex];
       const layer = state.content.layers.find(l => l.id === state.selectedLayerId);
@@ -2104,8 +2376,21 @@ ${animsXml}
     };
 
     // =========================================================================
-    // HEADER, UNDO/REDO, CLEAR & FILE I/O (100% OFFLINE & WEBVIEW/APP COMPATIBLE)
+    // HEADER, ONBOARDING, UNDO/REDO, CLEAR & FILE I/O
     // =========================================================================
+    document.getElementById('btnOpenGuide').onclick = () => openOnboarding(0);
+    document.getElementById('btnGuideSkip').onclick = closeOnboarding;
+    document.getElementById('btnGuideClose').onclick = closeOnboarding;
+    document.getElementById('btnGuidePrev').onclick = () => { guideStep--; renderOnboardingStep(); };
+    document.getElementById('btnGuideNext').onclick = () => {
+      const steps = onboardingSteps[currentLang] || onboardingSteps.es;
+      if (guideStep >= steps.length - 1) closeOnboarding();
+      else { guideStep++; renderOnboardingStep(); }
+    };
+    document.getElementById('modalOnboarding').addEventListener('click', e => {
+      if (e.target === e.currentTarget) closeOnboarding();
+    });
+
     document.getElementById('btnUndo').onclick = undo;
     document.getElementById('btnRedo').onclick = redo;
     document.getElementById('btnClearAll').onclick = () => document.getElementById('modalConfirmClear').classList.remove('hidden');
@@ -2117,6 +2402,10 @@ ${animsXml}
     };
 
     window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !document.getElementById('modalOnboarding').classList.contains('hidden')) {
+        closeOnboarding();
+        return;
+      }
       const tag = (document.activeElement && document.activeElement.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
@@ -2191,12 +2480,10 @@ ${animsXml}
       showToast(t('toastXmlCopied'));
     };
 
-    // Exportación compatible con navegadores, WebView móvil, Android/iOS (Capacitor/Cordova)
     document.getElementById('btnExportAnm2').onclick = async () => {
       const xml = generateAnm2Xml();
       const fileName = state.fileName.endsWith('.anm2') ? state.fileName : `${state.fileName}.anm2`;
 
-      // 1. Si hay un bridge nativo (ej. Android JavascriptInterface o WebView)
       if (window.Android && typeof window.Android.saveFile === 'function') {
         try {
           window.Android.saveFile(fileName, xml);
@@ -2205,14 +2492,10 @@ ${animsXml}
         } catch (err) {}
       }
 
-      // 2. Web Share API con archivos (funciona muy bien en apps móviles / PWA / Android)
       try {
         const fileObj = new File([xml], fileName, { type: 'application/xml' });
         if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
-          await navigator.share({
-            files: [fileObj],
-            title: fileName
-          });
+          await navigator.share({ files: [fileObj], title: fileName });
           showToast(t('toastExported'));
           return;
         }
@@ -2220,7 +2503,6 @@ ${animsXml}
         if (err && err.name === 'AbortError') return;
       }
 
-      // 3. Descarga estándar mediante Blob URL (fallback universal)
       const blob = new Blob([xml], { type: 'application/xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2306,9 +2588,16 @@ ${animsXml}
     document.getElementById('btnDelAnim').onclick = () => {
       if (state.animations.length <= 1) { showToast(t('toastNeedAnim')); return; }
       pushHistory();
+      const removed = state.animations[state.activeAnimIdx];
       state.animations.splice(state.activeAnimIdx, 1);
-      state.activeAnimIdx = Math.max(0, state.activeAnimIdx - 1);
+      state.activeAnimIdx = Math.max(0, Math.min(state.activeAnimIdx, state.animations.length - 1));
+      if (removed && state.defaultAnimation === removed.name) {
+        state.defaultAnimation = state.animations[0]?.name || '';
+      }
+      state.currentFrame = 0;
+      state.selectedKfIndex = 0;
       syncAllUI();
+      showToast(t('toastAnimDeleted'));
     };
 
     // Layer & Keyframe CRUD
@@ -2411,6 +2700,7 @@ ${animsXml}
       initEmptyProject();
       resizePreviewCanvas();
       requestAnimationFrame(loop);
+      openOnboarding(0);
     };
   </script>
 </body>
